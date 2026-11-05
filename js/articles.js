@@ -30,15 +30,30 @@
     top.append(node('span', 'article-card-category', article.category), date);
     const title = node('h2', '', article.title);
     const summary = node('p', 'article-card-summary', article.summary);
+    let cover;
+    if (article.cover) {
+      cover = node('img', 'article-card-cover');
+      cover.src = article.cover;
+      cover.alt = article.coverAlt || article.title;
+      cover.loading = 'lazy';
+      cover.decoding = 'async';
+    }
     const bottom = node('div', 'article-card-bottom');
     const tags = node('div', 'tag-list');
     article.tags.forEach((tag) => tags.append(node('span', 'tag', tag)));
     const readTime = node('span', 'read-time', `${article.readingTimeMinutes || 1} 分钟阅读`);
+    const counts = article.mediaCounts || { images: 0, videos: 0 };
+    const mediaLabel = [
+      counts.images ? `${counts.images} 图` : '',
+      counts.videos ? `${counts.videos} 视频` : ''
+    ].filter(Boolean).join(' · ');
+    if (mediaLabel) readTime.textContent = `${mediaLabel} · ${article.readingTimeMinutes || 1} 分钟阅读`;
     if (article.updatedAt && article.updatedAt > article.date) readTime.title = `最后更新：${dateFormatter.format(new Date(`${article.updatedAt}T00:00:00`))}`;
     bottom.append(tags, readTime);
     const link = node('a', 'article-card-link');
     link.href = `/articles/${encodeURIComponent(article.slug)}/`;
     link.setAttribute('aria-label', `阅读文章：${article.title}`);
+    if (cover) link.append(cover);
     link.append(top, title, summary, bottom);
     card.append(link);
     return card;

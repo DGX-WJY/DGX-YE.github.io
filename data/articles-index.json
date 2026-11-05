@@ -1,6 +1,26 @@
 {
-  "updatedAt": "2026-10-05",
+  "updatedAt": "2026-11-05",
   "articles": [
+    {
+      "slug": "this-website-is-or-be-started-on-github",
+      "title": "这个网站是在 GitHub 上开始的",
+      "date": "2026-11-05",
+      "updatedAt": "2026-11-05",
+      "category": "随笔",
+      "summary": "记录一下这个网站的诞生过程，以及其中需要什么。",
+      "tags": [
+        "随笔",
+        "网站",
+        "GitHub"
+      ],
+      "cover": "/assets/data-meta/cover-website-journal.webp",
+      "coverAlt": "柔和色彩的抽象建站插画",
+      "mediaCounts": {
+        "images": 0,
+        "videos": 0
+      },
+      "readingTimeMinutes": 3
+    },
     {
       "slug": "javascript-event-loop",
       "title": "深入理解 JavaScript 事件循环",
@@ -13,6 +33,12 @@
         "异步",
         "原理"
       ],
+      "cover": "/assets/data-meta/cover-event-loop.webp",
+      "coverAlt": "霓虹色调的城市插画",
+      "mediaCounts": {
+        "images": 0,
+        "videos": 0
+      },
       "readingTimeMinutes": 1
     },
     {
@@ -27,6 +53,12 @@
         "布局",
         "前端"
       ],
+      "cover": "/assets/data-meta/cover-css-layout.webp",
+      "coverAlt": "柔和色彩的风景插画",
+      "mediaCounts": {
+        "images": 0,
+        "videos": 0
+      },
       "readingTimeMinutes": 1
     },
     {
@@ -41,6 +73,12 @@
         "产品",
         "工具"
       ],
+      "cover": "/assets/data-meta/cover-tool-design.webp",
+      "coverAlt": "色彩丰富的抽象插画",
+      "mediaCounts": {
+        "images": 0,
+        "videos": 0
+      },
       "readingTimeMinutes": 1
     },
     {
@@ -55,6 +93,12 @@
         "工程",
         "开发"
       ],
+      "cover": "/assets/data-meta/cover-docker-environment.webp",
+      "coverAlt": "山谷中的建筑插画",
+      "mediaCounts": {
+        "images": 0,
+        "videos": 0
+      },
       "readingTimeMinutes": 1
     },
     {
@@ -69,6 +113,12 @@
         "工程",
         "协作"
       ],
+      "cover": "/assets/data-meta/cover-code-comments.webp",
+      "coverAlt": "夜色中的列车插画",
+      "mediaCounts": {
+        "images": 0,
+        "videos": 0
+      },
       "readingTimeMinutes": 1
     },
     {
@@ -83,6 +133,12 @@
         "随笔",
         "编程"
       ],
+      "cover": "/assets/data-meta/cover-learning-weekend.webp",
+      "coverAlt": "星空下的村庄插画",
+      "mediaCounts": {
+        "images": 0,
+        "videos": 0
+      },
       "readingTimeMinutes": 1
     }
   ]

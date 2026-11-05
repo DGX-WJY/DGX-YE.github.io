@@ -4,10 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10120f">
   <meta name="description" content="布局不是语法考试，理解空间关系之后，选择会变得很自然。">
   <link rel="canonical" href="https://www.yehack.com/articles/css-grid-and-flexbox/"><link rel="icon" href="/assets/brand/yehack.png"><link rel="alternate" type="application/rss+xml" title="Yehack Journal" href="/feed.xml">
-  <link rel="stylesheet" href="/css/site.css?v=20261006-13"><link rel="stylesheet" href="/css/article.css">
+  <link rel="stylesheet" href="/css/site.css?v=20261006-13"><link rel="stylesheet" href="/css/article.css?v=20261105-3">
   <title>CSS Grid 与 Flexbox 的取舍 — Yehack</title>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"CSS Grid 与 Flexbox 的取舍","description":"布局不是语法考试，理解空间关系之后，选择会变得很自然。","datePublished":"2026-07-22","dateModified":"2026-10-05","author":{"@type":"Person","name":"Yehack"},"mainEntityOfPage":"https://www.yehack.com/articles/css-grid-and-flexbox/"}</script>
-  <script src="/js/site.js?v=20261006-13" defer></script><script src="/js/reader.js" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"CSS Grid 与 Flexbox 的取舍","description":"布局不是语法考试，理解空间关系之后，选择会变得很自然。","datePublished":"2026-07-22","dateModified":"2026-10-05","author":{"@type":"Person","name":"Yehack"},"mainEntityOfPage":"https://www.yehack.com/articles/css-grid-and-flexbox/","image":"https://www.yehack.com/assets/data-meta/cover-css-layout.webp"}</script>
+  <script src="/js/site.js?v=20261006-13" defer></script><script src="/js/reader.js?v=20261105-3" defer></script>
 </head>
 <body data-page="articles" class="reader-page">
   <div class="ambient-background" aria-hidden="true"></div><span class="style-announcement" aria-live="polite" data-style-announcement></span>
@@ -21,13 +21,16 @@
     <a class="back-link" href="/articles/">← 返回文章归档</a>
     <article class="article-reader">
       <header><p class="eyebrow">前端</p><h1>CSS Grid 与 Flexbox 的取舍</h1><p class="article-summary">布局不是语法考试，理解空间关系之后，选择会变得很自然。</p>
+        <figure class="article-cover"><button class="media-trigger media-trigger-image" type="button" data-media-preview="image" data-media-src="/assets/data-meta/cover-css-layout.webp" data-media-title="柔和色彩的风景插画" data-media-caption="柔和色彩的风景插画" aria-label="查看文章封面大图：柔和色彩的风景插画"><img class="article-reader-cover" src="/assets/data-meta/cover-css-layout.webp" alt="柔和色彩的风景插画" width="1600" height="900" fetchpriority="high" decoding="async"><span class="media-trigger-hint" aria-hidden="true">查看封面大图 ↗</span></button></figure>
         <div class="article-meta"><span>发表于 <time datetime="2026-07-22">2026年7月22日</time></span><span>更新于 <time datetime="2026-10-05">2026年10月5日</time></span><span>1 分钟阅读</span><span>#CSS</span><span>#布局</span><span>#前端</span></div>
       </header>
       <div class="article-reader-body">
+      <section class="article-section">
       <p>选择布局模型时，先问内容主要沿一个方向排列，还是需要同时控制行与列。这个问题往往比记住属性列表更有用。</p>
       <p>Flexbox 适合一维排列：导航栏、按钮组、工具栏以及需要根据内容伸缩的行列。它擅长分配剩余空间，也能自然处理元素顺序和对齐。</p>
       <p>Grid 更适合二维结构：页面分区、卡片矩阵和需要对齐行列轨道的布局。先定义轨道，再让内容进入网格，能让整体关系更明确。</p>
       <p>两者并不互斥。常见做法是外层用 Grid 管理页面区域，组件内部用 Flexbox 对齐按钮和文字。让布局跟随内容结构，而不是让内容迁就某个属性。</p>
+      </section>
       </div>
       <div class="article-end"><button type="button" data-copy-link>复制文章链接</button><button type="button" data-print>打印 / 保存 PDF</button></div>
     </article>

@@ -2,11 +2,14 @@ import { readFile, access, readdir, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
+const mediaRoot = resolve(root, 'assets/data-meta');
+const mediaLimits = { image: 350 * 1024, video: 12 * 1024 * 1024 };
 const readJson = async (path) => JSON.parse(await readFile(resolve(root, path), 'utf8'));
 const articlesFeed = await readJson('data/articles.json');
 const games = await readJson('data/games.json');
 const tools = await readJson('data/tools.json');
 const errors = [];
+const articleMedia = [];
 
 function assert(condition, message) {
   if (!condition) errors.push(message);
@@ -28,8 +31,37 @@ articlesFeed.articles.forEach((article) => {
   assert(typeof article.category === 'string' && article.category.trim().length > 0, `article ${article.slug}: category is required`);
   assert(typeof article.summary === 'string', `article ${article.slug}: summary is required`);
   assert(Array.isArray(article.tags) && article.tags.every((tag) => typeof tag === 'string'), `article ${article.slug}: tags must be strings`);
-  assert(Array.isArray(article.content) && article.content.every((paragraph) => typeof paragraph === 'string'), `article ${article.slug}: content must be paragraphs`);
+  assert(Array.isArray(article.content) && article.content.every((block) => typeof block === 'string' || (block && typeof block === 'object')), `article ${article.slug}: content must contain text or structured blocks`);
+  if (article.cover) articleMedia.push({ slug: article.slug, src: article.cover, type: 'image' });
+  article.content.forEach((block) => {
+    if (typeof block === 'string') return;
+    if (block.type === 'image' || block.type === 'video') {
+      articleMedia.push({ slug: article.slug, src: block.src, type: block.type });
+      if (block.poster) articleMedia.push({ slug: article.slug, src: block.poster, type: 'image' });
+    }
+  });
 });
+for (const media of articleMedia) {
+  const source = typeof media.src === 'string' ? media.src : '';
+  assert(/^\/assets\/data-meta\/[^?#]+\.(?:avif|gif|jpe?g|mp4|ogg|png|webm|webp)$/i.test(source), `article ${media.slug}: ${media.type} must use a local file under /assets/data-meta`);
+  if (!source.startsWith('/assets/data-meta/')) continue;
+  let assetPath;
+  try {
+    assetPath = resolve(root, `.${decodeURIComponent(source.split(/[?#]/, 1)[0])}`);
+  } catch {
+    errors.push(`article ${media.slug}: invalid media path ${source}`);
+    continue;
+  }
+  assert(assetPath.startsWith(`${mediaRoot}/`), `article ${media.slug}: media path escapes /assets/data-meta`);
+  if (!assetPath.startsWith(`${mediaRoot}/`)) continue;
+  try {
+    const asset = await stat(assetPath);
+    assert(asset.isFile() && asset.size > 0, `article ${media.slug}: media file is empty or not a file: ${source}`);
+    assert(asset.size <= mediaLimits[media.type], `article ${media.slug}: ${media.type} exceeds ${mediaLimits[media.type]} bytes: ${source}`);
+  } catch {
+    errors.push(`article ${media.slug}: missing media file ${source}`);
+  }
+}
 assert(Array.isArray(games) && games.length > 0, 'data/games.json must contain game records');
 games.forEach((game) => assert(/^https:\/\//.test(game.url), `game ${game.title}: an HTTPS product link is required`));
 assert(Array.isArray(tools) && tools.length > 0, 'data/tools.json must contain tool records');
@@ -40,12 +72,17 @@ const archive = await readFile(resolve(root, 'articles/index.html'), 'utf8');
 const articleScript = await readFile(resolve(root, 'js/articles.js'), 'utf8');
 const compactIndex = await readJson('data/articles-index.json');
 assert(!/article\.content\.(?:join|map)\(/.test(articleScript), 'js/articles.js must not read article bodies from the compact archive index');
+assert(articleScript.includes('article.cover'), 'js/articles.js must render the article cover');
 assert(archive.includes('src="/js/articles.js?v='), 'articles/index.html must version the article script URL to invalidate stale browser caches');
 assert(compactIndex.articles.length === articlesFeed.articles.length, 'data/articles-index.json must be generated from every article');
 assert(compactIndex.articles.every((article) => !('content' in article)), 'the archive index must not contain full article bodies');
 for (const article of articlesFeed.articles) {
   const indexedArticle = compactIndex.articles.find((item) => item.slug === article.slug);
-  const text = article.content.join(' ');
+  const text = article.content.map((block) => {
+    if (typeof block === 'string') return block;
+    if (block.type === 'list') return block.items.join(' ');
+    return ['paragraph', 'heading', 'quote'].includes(block.type) ? block.text : '';
+  }).join(' ');
   const cjkCharacters = (text.match(/[\u3400-\u9fff]/g) || []).length;
   const words = (text.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
   const expectedReadingTime = Math.max(1, Math.ceil(cjkCharacters / 300 + words / 200));
@@ -54,6 +91,12 @@ for (const article of articlesFeed.articles) {
     assert(indexedArticle.category === article.category, `data/articles-index.json has a stale category for ${article.slug}`);
     assert(indexedArticle.readingTimeMinutes === expectedReadingTime, `data/articles-index.json has an invalid reading time for ${article.slug}; run node scripts/build-articles.mjs`);
     assert(indexedArticle.updatedAt === article.updatedAt, `data/articles-index.json has a stale updatedAt for ${article.slug}; run node scripts/build-articles.mjs`);
+    assert(JSON.stringify(indexedArticle.mediaCounts) === JSON.stringify(article.content.reduce((counts, block) => {
+      if (typeof block !== 'string' && block.type === 'image') counts.images += 1;
+      if (typeof block !== 'string' && block.type === 'video') counts.videos += 1;
+      return counts;
+    }, { images: 0, videos: 0 })), `data/articles-index.json has stale media counts for ${article.slug}; run node scripts/build-articles.mjs`);
+    assert(indexedArticle.cover === article.cover, `data/articles-index.json has a stale cover for ${article.slug}; run node scripts/build-articles.mjs`);
   }
 }
 for (const article of articlesFeed.articles) {

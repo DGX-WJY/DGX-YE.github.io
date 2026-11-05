@@ -40,7 +40,7 @@
 }
 ```
 
-`slug` 使用唯一的小写英文字母、数字和连字符。正文数组中的每项会作为纯文本段落展示，不解释 HTML。`date` 是发布日期；文章内容有实质修改时设置可选的 `updatedAt`（YYYY-MM-DD），详情页会显示最后修改日期。阅读时长由正文中的中日韩字符和拉丁单词自动估算，无需手填。静态站点不提供真实阅读人数，因此不显示虚构浏览量。首页最新文章、文章归档、独立阅读页和上一篇/下一篇导航都使用同一份文章数据。更新文章后运行 `node scripts/build-articles.mjs`，它会重新生成文章索引、详情页、RSS 和站点地图；再运行 `node scripts/validate-site.mjs` 检查数据和页面。将源数据及生成结果提交、推送，GitHub Pages 完成部署后，访客刷新即可看到更新。
+`slug` 使用唯一的小写英文字母、数字和连字符。正文数组兼容纯文本段落，也可用对象添加结构化内容：`{"type":"heading","text":"小标题","level":2}`、`{"type":"paragraph","text":"正文"}`、`{"type":"quote","text":"引用"}`、`{"type":"list","ordered":true,"items":["步骤一","步骤二"]}`、`{"type":"image","src":"/assets/data-meta/example.webp","alt":"图片说明","caption":"可选图注"}` 和 `{"type":"video","src":"/assets/data-meta/demo.mp4","poster":"/assets/data-meta/demo-poster.webp","caption":"可选图注"}`。所有文章封面、图片、视频和视频海报都必须放在 `assets/data-meta/`；图片建议使用压缩 WebP/AVIF 且不超过 350 KB，短视频不超过 12 MB。构建脚本会拒绝目录外、缺失或超限的媒体文件。正文图片点击后在适配屏幕的预览窗中查看；视频仅在点击后加载并打开独立播放器，关闭时释放播放资源。文章可选 `cover`、`coverAlt` 用于首页和归档封面。正文不解释 HTML，媒体说明文字会作为纯文本转义。`date` 是发布日期；文章内容有实质修改时设置可选的 `updatedAt`（YYYY-MM-DD），详情页会显示最后修改日期。阅读时长由正文中的中日韩字符和拉丁单词自动估算，无需手填。静态站点不提供真实阅读人数，因此不显示虚构浏览量。首页最新文章、文章归档、独立阅读页和上一篇/下一篇导航都使用同一份文章数据。更新文章后运行 `node scripts/build-articles.mjs`，它会重新生成文章索引、详情页、RSS 和站点地图；再运行 `node scripts/validate-site.mjs` 检查数据和页面。将源数据及生成结果提交、推送，GitHub Pages 完成部署后，访客刷新即可看到更新。
 
 ## 编辑游戏和工具目录
 

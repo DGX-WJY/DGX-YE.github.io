@@ -4,10 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10120f">
   <meta name="description" content="减少配置噪声，让本地环境更像项目的一部分，而不是额外的工作。">
   <link rel="canonical" href="https://www.yehack.com/articles/lightweight-docker-environment/"><link rel="icon" href="/assets/brand/yehack.png"><link rel="alternate" type="application/rss+xml" title="Yehack Journal" href="/feed.xml">
-  <link rel="stylesheet" href="/css/site.css?v=20261006-13"><link rel="stylesheet" href="/css/article.css">
+  <link rel="stylesheet" href="/css/site.css?v=20261006-13"><link rel="stylesheet" href="/css/article.css?v=20261105-3">
   <title>Docker 开发环境的轻量化实践 — Yehack</title>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Docker 开发环境的轻量化实践","description":"减少配置噪声，让本地环境更像项目的一部分，而不是额外的工作。","datePublished":"2026-05-09","dateModified":"2026-10-05","author":{"@type":"Person","name":"Yehack"},"mainEntityOfPage":"https://www.yehack.com/articles/lightweight-docker-environment/"}</script>
-  <script src="/js/site.js?v=20261006-13" defer></script><script src="/js/reader.js" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Docker 开发环境的轻量化实践","description":"减少配置噪声，让本地环境更像项目的一部分，而不是额外的工作。","datePublished":"2026-05-09","dateModified":"2026-10-05","author":{"@type":"Person","name":"Yehack"},"mainEntityOfPage":"https://www.yehack.com/articles/lightweight-docker-environment/","image":"https://www.yehack.com/assets/data-meta/cover-docker-environment.webp"}</script>
+  <script src="/js/site.js?v=20261006-13" defer></script><script src="/js/reader.js?v=20261105-3" defer></script>
 </head>
 <body data-page="articles" class="reader-page">
   <div class="ambient-background" aria-hidden="true"></div><span class="style-announcement" aria-live="polite" data-style-announcement></span>
@@ -21,13 +21,16 @@
     <a class="back-link" href="/articles/">← 返回文章归档</a>
     <article class="article-reader">
       <header><p class="eyebrow">工程</p><h1>Docker 开发环境的轻量化实践</h1><p class="article-summary">减少配置噪声，让本地环境更像项目的一部分，而不是额外的工作。</p>
+        <figure class="article-cover"><button class="media-trigger media-trigger-image" type="button" data-media-preview="image" data-media-src="/assets/data-meta/cover-docker-environment.webp" data-media-title="山谷中的建筑插画" data-media-caption="山谷中的建筑插画" aria-label="查看文章封面大图：山谷中的建筑插画"><img class="article-reader-cover" src="/assets/data-meta/cover-docker-environment.webp" alt="山谷中的建筑插画" width="1600" height="900" fetchpriority="high" decoding="async"><span class="media-trigger-hint" aria-hidden="true">查看封面大图 ↗</span></button></figure>
         <div class="article-meta"><span>发表于 <time datetime="2026-05-09">2026年5月9日</time></span><span>更新于 <time datetime="2026-10-05">2026年10月5日</time></span><span>1 分钟阅读</span><span>#Docker</span><span>#工程</span><span>#开发</span></div>
       </header>
       <div class="article-reader-body">
+      <section class="article-section">
       <p>容器化开发环境的目标，是让团队成员用一致的方式启动项目，而不是把每个基础设施都搬进 compose 文件。</p>
       <p>先列出应用真正依赖的服务，再为它们设置明确端口、健康检查和持久化边界。开发环境里容易变化的数据，应该放在可单独清理的卷中。</p>
       <p>镜像版本要固定，敏感配置通过环境变量或本地忽略文件注入，不要写入仓库。服务之间使用稳定的服务名通信，避免依赖某位开发者机器上的地址。</p>
       <p>保持启动命令简短，并在 README 中写清楚首次启动、重置数据和排查日志的方法。环境是否轻量，最终看新人能否少走弯路。</p>
+      </section>
       </div>
       <div class="article-end"><button type="button" data-copy-link>复制文章链接</button><button type="button" data-print>打印 / 保存 PDF</button></div>
     </article>

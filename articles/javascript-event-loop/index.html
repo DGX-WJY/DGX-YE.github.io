@@ -4,10 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10120f">
   <meta name="description" content="从宏任务到微任务，重新梳理浏览器与 Node.js 中异步代码的节奏。">
   <link rel="canonical" href="https://www.yehack.com/articles/javascript-event-loop/"><link rel="icon" href="/assets/brand/yehack.png"><link rel="alternate" type="application/rss+xml" title="Yehack Journal" href="/feed.xml">
-  <link rel="stylesheet" href="/css/site.css?v=20261006-13"><link rel="stylesheet" href="/css/article.css">
+  <link rel="stylesheet" href="/css/site.css?v=20261006-13"><link rel="stylesheet" href="/css/article.css?v=20261105-3">
   <title>深入理解 JavaScript 事件循环 — Yehack</title>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"深入理解 JavaScript 事件循环","description":"从宏任务到微任务，重新梳理浏览器与 Node.js 中异步代码的节奏。","datePublished":"2026-08-15","dateModified":"2026-10-05","author":{"@type":"Person","name":"Yehack"},"mainEntityOfPage":"https://www.yehack.com/articles/javascript-event-loop/"}</script>
-  <script src="/js/site.js?v=20261006-13" defer></script><script src="/js/reader.js" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"深入理解 JavaScript 事件循环","description":"从宏任务到微任务，重新梳理浏览器与 Node.js 中异步代码的节奏。","datePublished":"2026-08-15","dateModified":"2026-10-05","author":{"@type":"Person","name":"Yehack"},"mainEntityOfPage":"https://www.yehack.com/articles/javascript-event-loop/","image":"https://www.yehack.com/assets/data-meta/cover-event-loop.webp"}</script>
+  <script src="/js/site.js?v=20261006-13" defer></script><script src="/js/reader.js?v=20261105-3" defer></script>
 </head>
 <body data-page="articles" class="reader-page">
   <div class="ambient-background" aria-hidden="true"></div><span class="style-announcement" aria-live="polite" data-style-announcement></span>
@@ -21,17 +21,21 @@
     <a class="back-link" href="/articles/">← 返回文章归档</a>
     <article class="article-reader">
       <header><p class="eyebrow">前端</p><h1>深入理解 JavaScript 事件循环</h1><p class="article-summary">从宏任务到微任务，重新梳理浏览器与 Node.js 中异步代码的节奏。</p>
+        <figure class="article-cover"><button class="media-trigger media-trigger-image" type="button" data-media-preview="image" data-media-src="/assets/data-meta/cover-event-loop.webp" data-media-title="霓虹色调的城市插画" data-media-caption="霓虹色调的城市插画" aria-label="查看文章封面大图：霓虹色调的城市插画"><img class="article-reader-cover" src="/assets/data-meta/cover-event-loop.webp" alt="霓虹色调的城市插画" width="1600" height="900" fetchpriority="high" decoding="async"><span class="media-trigger-hint" aria-hidden="true">查看封面大图 ↗</span></button></figure>
         <div class="article-meta"><span>发表于 <time datetime="2026-08-15">2026年8月15日</time></span><span>更新于 <time datetime="2026-10-05">2026年10月5日</time></span><span>1 分钟阅读</span><span>#JavaScript</span><span>#异步</span><span>#原理</span></div>
       </header>
       <div class="article-reader-body">
+      <section class="article-section">
       <p>理解事件循环，关键不是背诵一张队列图，而是弄清楚 JavaScript 执行栈、任务队列和宿主环境之间如何交接工作。</p>
       <p>同步代码先在当前调用栈中运行。调用栈清空之后，宿主环境会安排已经就绪的任务继续执行。浏览器通常先处理微任务，再进入下一次渲染机会；定时器回调则要等到计时结束并排入任务队列后才能执行。</p>
       <p>因此，setTimeout(fn, 0) 并不意味着 fn 会立刻运行。它表示回调最早在后续任务中得到执行机会。Promise.then 这类微任务通常会在当前任务结束后、浏览器绘制之前运行。</p>
       <p>调试异步问题时，可以把代码按「当前任务、微任务、后续任务、渲染」分组逐步标注。与其猜测时间，不如明确每段工作进入了哪一类队列。</p>
+      </section>
       </div>
       <div class="article-end"><button type="button" data-copy-link>复制文章链接</button><button type="button" data-print>打印 / 保存 PDF</button></div>
     </article>
-    <nav class="article-neighbors" aria-label="上一篇和下一篇"><a class="neighbor-link neighbor-previous" href="/articles/css-grid-and-flexbox/"><span>上一篇</span><strong>CSS Grid 与 Flexbox 的取舍</strong></a></nav>
+    <nav class="article-neighbors" aria-label="上一篇和下一篇"><a class="neighbor-link neighbor-previous" href="/articles/css-grid-and-flexbox/"><span>上一篇</span><strong>CSS Grid 与 Flexbox 的取舍</strong></a>
+      <a class="neighbor-link neighbor-next" href="/articles/this-website-is-or-be-started-on-github/"><span>下一篇</span><strong>这个网站是在 GitHub 上开始的</strong></a></nav>
     <section class="discussion-box"><p class="eyebrow">DISCUSSION</p><h2>想继续聊聊？</h2><p>欢迎到 GitHub Discussions 留下补充、问题或不同看法。</p><a class="text-link" href="https://github.com/DGX-WJY/DGX-YE.github.io/discussions" target="_blank" rel="noopener noreferrer">前往讨论区 <span aria-hidden="true">↗</span></a></section>
   </main>
   <footer class="site-footer wrap"><a class="footer-brand" href="/">YEHACK / JOURNAL</a><span>BUILD SLOWLY · SHARE OPENLY</span><div><a href="/feed.xml">RSS</a><a href="https://github.com/DGX-WJY/DGX-YE.github.io" rel="noopener noreferrer">GitHub ↗</a></div></footer>

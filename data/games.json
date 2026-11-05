@@ -40,5 +40,75 @@
     "description": "以空间解谜和幽默对白示范如何让关卡机制本身成为叙事的一部分。",
     "tags": ["解谜", "合作", "设计"],
     "url": "https://store.steampowered.com/app/620/"
+  },
+  {
+    "title": "SCUM",
+    "platform": "PC",
+    "description": "一个以生存、探索和玩家成长为核心的多人硬核开放世界。",
+    "tags": ["硬核生存", "探索", "角色扮演", "合作"],
+    "url": "https://store.steampowered.com/app/513710/"
+  },
+  {
+    "title": "The Witcher 3: Wild Hunt",
+    "platform": "PC · 主机",
+    "description": "一个以角色成长和选择为核心的开放世界奇幻冒险，剧情和世界观都极为丰富。",
+    "tags": ["角色扮演", "开放世界", "奇幻"],
+    "url": "https://store.steampowered.com/app/292030/"
+  },
+  {
+    "title": "Slay the Spire",
+    "platform": "PC · 主机 · 移动端",
+    "description": "把卡牌构筑和Roguelike元素结合在一起的策略游戏，玩法深度和随机性都很高。",
+    "tags": ["卡牌", "策略", "Roguelike"],
+    "url": "https://store.steampowered.com/app/646570/"
+  },
+  {
+    "title": "Factorio",
+    "platform": "PC",
+    "description": "一个以自动化生产和资源管理为核心的沙盒游戏，玩家需要设计高效的工厂布局。",
+    "tags": ["沙盒", "策略", "模拟"],
+    "url": "https://store.steampowered.com/app/427520/"
+  },
+  {
+    "title": "Disco Elysium",
+    "platform": "PC · 主机",
+    "description": "一个以对话和角色成长为核心的RPG，玩家的选择会深刻影响故事发展。",
+    "tags": ["角色扮演", "叙事", "独立"],
+    "url": "https://store.steampowered.com/app/632470/"
+  },
+  {
+    "title": "Return of the Obra Dinn",
+    "platform": "PC · 主机",
+    "description": "一个以推理和观察为核心的解谜游戏，玩家需要通过有限的线索还原事件真相。",
+    "tags": ["解谜", "推理", "独立"],
+    "url": "https://store.steampowered.com/app/653530/"
+  },
+  {
+    "title": "The Legend of Zelda: Breath of the Wild",
+    "platform": "Switch",
+    "description": "一个以探索和自由度为核心的开放世界动作冒险游戏，玩家可以以自己的方式解决问题。",
+    "tags": ["开放世界", "动作冒险", "探索"],
+    "url": "https://www.nintendo.com/games/detail/the-legend-of-zelda-breath-of-the-wild-switch/"
+  },
+  {
+    "title": "Dark Souls III",
+    "platform": "PC · 主机",
+    "description": "一个以高难度战斗和探索为核心的动作角色扮演游戏，玩家需要通过学习敌人的攻击模式来生存。",
+    "tags": ["动作角色扮演", "高难度", "探索"],
+    "url": "https://store.steampowered.com/app/374320/"
+  },
+  {
+    "title": "Dead Cells",
+    "platform": "PC · 主机 · 移动端",
+    "description": "一个以快节奏战斗和Roguelike元素为核心的动作平台游戏，玩家需要不断尝试和学习。",
+    "tags": ["动作", "Roguelike", "平台"],
+    "url": "https://store.steampowered.com/app/588650/"
+  },
+  {
+    "title": "Undertale",
+    "platform": "PC · 主机",
+    "description": "一个以选择和道德为核心的RPG，玩家的行为会影响故事结局。",
+    "tags": ["角色扮演", "叙事", "独立"],
+    "url": "https://store.steampowered.com/app/391540/"
   }
 ]

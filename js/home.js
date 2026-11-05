@@ -29,6 +29,14 @@
           const date = element('time');
           date.dateTime = article.date;
           date.textContent = dateFormatter.format(new Date(`${article.date}T00:00:00`)).replace(/\//g, '.');
+          if (article.cover) {
+            const cover = element('img', 'home-article-cover');
+            cover.src = article.cover;
+            cover.alt = article.coverAlt || article.title;
+            cover.loading = 'lazy';
+            cover.decoding = 'async';
+            link.append(cover);
+          }
           const copy = element('div');
           copy.append(element('h3', '', article.title), element('p', 'home-article-summary', article.summary));
           link.append(date, copy, element('span', 'home-article-category', article.category), element('span', 'home-article-arrow', '↗'));

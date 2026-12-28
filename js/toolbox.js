@@ -1,65 +1,70 @@
-(function () {
-  'use strict';
+import { $, el, fetchJson } from './utils.js';
 
-  const workspace = document.querySelector('[data-tool-workspace]');
-
-  function element(name, className, text) {
-    const node = document.createElement(name);
-    if (className) node.className = className;
-    if (text) node.textContent = text;
-    return node;
-  }
+function init() {
+  const workspace = $('[data-tool-workspace]');
+  if (!workspace) return;
 
   function buildPanel(tool) {
-    const panel = element('section', 'tool-panel');
+    const panel = el('section', 'tool-panel');
     panel.id = `tool-${tool.slug}`;
     panel.dataset.tool = tool.slug;
     panel.setAttribute('aria-labelledby', `${tool.slug}-title`);
-    const title = element('h2', '', tool.title);
+    const title = el('h2', '', tool.title);
     title.id = `${tool.slug}-title`;
-    panel.append(element('p', 'eyebrow', tool.category), title, element('p', '', tool.description));
+    panel.append(el('p', 'eyebrow', tool.category), title, el('p', '', tool.description));
 
     if (tool.slug === 'color-converter') {
-      const row = element('div', 'color-input-row');
-      const picker = element('input');
+      const row = el('div', 'color-input-row');
+      const picker = el('input');
       picker.type = 'color';
       picker.value = '#c7f36a';
       picker.setAttribute('aria-label', '选择颜色');
       picker.dataset.colorPicker = '';
-      const input = element('input');
+      const input = el('input');
       input.type = 'text';
       input.value = '#C7F36A';
       input.setAttribute('aria-label', 'HEX 颜色值');
       input.dataset.colorHex = '';
       row.append(picker, input);
-      panel.append(row, element('div', 'color-swatches'), element('div', 'color-readouts'), element('p', 'color-message'));
+      panel.append(row, el('div', 'color-swatches'), el('div', 'color-readouts'), el('p', 'color-message'));
       return panel;
     }
 
-    const input = element('textarea');
+    const input = el('textarea');
     input.dataset.toolInput = '';
     input.setAttribute('aria-label', `${tool.title}输入`);
     input.placeholder = tool.slug === 'json-formatter' ? '{"hello":"world"}' : '输入 UTF-8 文本';
     panel.append(input);
-    const actions = element('div', 'tool-panel-actions');
+    const actions = el('div', 'tool-panel-actions');
     const actionNames = tool.slug === 'json-formatter'
       ? [['format', '格式化'], ['minify', '压缩'], ['copy', '复制结果']]
       : [['encode', '编码'], ['decode', '解码'], ['copy', '复制结果']];
     actionNames.forEach(([action, label]) => {
-      const button = element('button', '', label);
+      const button = el('button', '', label);
       button.type = 'button';
       button.dataset.action = action;
       actions.append(button);
     });
-    panel.append(actions, element('pre', 'tool-output', '结果显示在这里'));
+    panel.append(actions, el('pre', 'tool-output', '结果显示在这里'));
     return panel;
   }
 
   function showOutput(panel, text, isError) {
     const output = panel.querySelector('.tool-output');
+    if (!output) return;
     output.textContent = text;
     output.classList.toggle('tool-error', isError);
     output.setAttribute('role', isError ? 'alert' : 'status');
+    output.dataset.state = isError ? 'error' : 'result';
+  }
+
+  function flashButtonLabel(button, label, timeout = 1500) {
+    if (!button.dataset.originalLabel) button.dataset.originalLabel = button.textContent;
+    button.textContent = label;
+    window.clearTimeout(Number(button.dataset.labelTimer));
+    button.dataset.labelTimer = String(window.setTimeout(() => {
+      button.textContent = button.dataset.originalLabel;
+    }, timeout));
   }
 
   function toBase64(value) {
@@ -76,16 +81,27 @@
   }
 
   workspace.addEventListener('click', async (event) => {
-    const button = event.target.closest('button[data-action]');
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const button = target.closest('button[data-action]');
     if (!button) return;
     const panel = button.closest('[data-tool]');
-    const value = panel.querySelector('[data-tool-input]').value;
+    if (!panel) return;
+    const input = panel.querySelector('[data-tool-input]');
+    const value = input ? input.value : '';
     const action = button.dataset.action;
 
     if (action === 'copy') {
+      const output = panel.querySelector('.tool-output');
+      const text = output ? output.textContent : '';
+      const ready = Boolean(output) && output.dataset.state === 'result' && text.trim().length > 0;
+      if (!ready) {
+        flashButtonLabel(button, '请先执行转换');
+        return;
+      }
       try {
-        await navigator.clipboard.writeText(panel.querySelector('.tool-output').textContent);
-        button.textContent = '已复制';
+        await navigator.clipboard.writeText(text);
+        flashButtonLabel(button, '已复制');
       } catch (error) {
         console.error('[Toolbox] Could not copy the result.', error);
         showOutput(panel, '复制失败，请检查浏览器剪贴板权限。', true);
@@ -123,37 +139,44 @@
     const lightness = (maximum + minimum) / 2;
     const saturation = difference ? difference / (1 - Math.abs(2 * lightness - 1)) : 0;
     const panel = document.querySelector('[data-tool="color-converter"]');
-    panel.querySelector('.color-message').textContent = '';
-    panel.querySelector('[data-color-hex]').value = hex;
-    panel.querySelector('[data-color-picker]').value = hex;
-    panel.querySelector('.color-swatches').style.backgroundColor = hex;
-    panel.querySelector('.color-readouts').replaceChildren(
-      element('span', '', `RGB ${red}, ${green}, ${blue}`),
-      element('span', '', `HSL ${Math.round(hue)}°, ${Math.round(saturation * 100)}%, ${Math.round(lightness * 100)}%`)
-    );
+    if (!panel) return true;
+    const message = panel.querySelector('.color-message');
+    if (message) message.textContent = '';
+    const hexInput = panel.querySelector('[data-color-hex]');
+    if (hexInput) hexInput.value = hex;
+    const picker = panel.querySelector('[data-color-picker]');
+    if (picker) picker.value = hex;
+    const swatches = panel.querySelector('.color-swatches');
+    if (swatches) swatches.style.backgroundColor = hex;
+    const readouts = panel.querySelector('.color-readouts');
+    if (readouts) {
+      readouts.replaceChildren(
+        el('span', '', `RGB ${red}, ${green}, ${blue}`),
+        el('span', '', `HSL ${Math.round(hue)}°, ${Math.round(saturation * 100)}%, ${Math.round(lightness * 100)}%`)
+      );
+    }
     return true;
   }
 
   workspace.addEventListener('input', (event) => {
-    if (event.target.matches('[data-color-hex]')) {
-      if (!updateColor(event.target.value)) {
-        event.target.setCustomValidity('请输入 6 位 HEX 颜色值，例如 #C7F36A');
-        document.querySelector('[data-tool="color-converter"] .color-message').textContent = '请输入有效的 6 位 HEX 颜色值。';
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.matches('[data-color-hex]')) {
+      if (!updateColor(target.value)) {
+        target.setCustomValidity('请输入 6 位 HEX 颜色值，例如 #C7F36A');
+        const message = document.querySelector('[data-tool="color-converter"] .color-message');
+        if (message) message.textContent = '请输入有效的 6 位 HEX 颜色值。';
       } else {
-        event.target.setCustomValidity('');
+        target.setCustomValidity('');
       }
-    } else if (event.target.matches('[data-color-picker]')) {
-      updateColor(event.target.value);
+    } else if (target.matches('[data-color-picker]')) {
+      updateColor(target.value);
       const hexInput = document.querySelector('[data-color-hex]');
-      hexInput.setCustomValidity('');
+      if (hexInput) hexInput.setCustomValidity('');
     }
   });
 
-  fetch('/data/tools.json', { cache: 'no-store' })
-    .then((response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json();
-    })
+  fetchJson('/data/tools.json')
     .then((tools) => {
       if (!Array.isArray(tools)) throw new Error('工具目录格式无效');
       tools.forEach((tool) => workspace.append(buildPanel(tool)));
@@ -161,6 +184,8 @@
     })
     .catch((error) => {
       console.error('[Toolbox] Could not load tool definitions.', error);
-      workspace.replaceChildren(element('p', 'empty-state', `工具加载失败：${error.message}`));
+      workspace.replaceChildren(el('p', 'empty-state', `工具加载失败：${error.message}`));
     });
-})();
+}
+
+init();

@@ -1,16 +1,47 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10120f">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  (function () {
+    var root = document.documentElement;
+    root.className += ' js';
+    try {
+      var bg = sessionStorage.getItem('yehack:bg');
+      if (bg && /^[a-z0-9-]+\.webp$/.test(bg)) {
+        root.style.setProperty('--ambient-image', 'url("/assets/backgrounds/' + bg + '")');
+        root.setAttribute('data-bg', bg);
+      }
+    } catch (e) {}
+  })();
+</script>
+  <meta name="theme-color" content="#10120f">
   <meta name="description" content="Yehack 的文章归档：独立游戏、开发工具、前端工程与创作记录。">
-  <link rel="canonical" href="https://www.yehack.com/articles/"><link rel="icon" href="/assets/brand/Yehack.svg"><link rel="alternate" type="application/rss+xml" title="Yehack Journal" href="/feed.xml">
-  <link rel="stylesheet" href="/css/site.css?v=20261006-13"><link rel="stylesheet" href="/css/articles.css?v=20261105-1">
-  <title>文章归档 — Yehack</title><script src="/js/site.js?v=20261006-13" defer></script><script src="/js/articles.js?v=20261105-1" defer></script>
+  <link rel="icon" type="image/png" href="/assets/brand/yehack.png">
+  <link rel="canonical" href="https://www.yehack.com/articles/">
+  <link rel="alternate" type="application/rss+xml" title="Yehack 文章 RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/css/site.css?v=20261228-1">
+  <link rel="stylesheet" href="/css/articles.css?v=20261228-1">
+  <title>文章归档 — Yehack</title>
+  <script src="/js/site.js?v=20261228-1" defer></script>
+  <script type="module" src="/js/articles.js?v=20261228-1"></script>
 </head>
 <body data-page="articles">
-  <button class="pixel-pet" type="button" data-pixel-pet aria-label="像素小宠物；点击让它弹飞"><img src="https://imgs.qiubiaoqing.com/qiubiaoqing/user_pre_up_imgs/680bc2ff24921rFs.gif" alt="" referrerpolicy="no-referrer"></button>
   <div class="ambient-background" aria-hidden="true"></div>
-  <header class="site-header"><a class="brand" href="/" aria-label="Yehack 首页"><img src="/assets/brand/Yehack.svg" alt=""><span>YEHACK<small>PLAY · MAKE · WRITE</small></span></a><nav class="primary-nav" id="primary-nav" aria-label="主导航"><a href="/" data-nav="home">首页</a><a href="/articles/" data-nav="articles">文章</a><a href="/games/" data-nav="games">游戏</a><a href="/tools/" data-nav="tools">工具</a><a href="/about/" data-nav="about">关于</a></nav><div class="header-actions"><button class="background-toggle" type="button" aria-label="更换背景插画" title="更换背景插画"><span aria-hidden="true">▧</span></button><button class="style-toggle" type="button" aria-label="切换页面风格" title="切换页面风格"><span aria-hidden="true">Aa</span></button><button class="theme-toggle" type="button" aria-label="切换浅色主题" title="切换明暗主题"><span aria-hidden="true">◐</span></button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button></div></header>
+  <button class="pixel-pet" type="button" data-pixel-pet aria-label="像素小宠物；点击让它弹飞"><img src="/assets/pet/pixel-pet.gif" alt="" width="80" height="32" decoding="async" referrerpolicy="no-referrer"></button>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Yehack 首页"><img src="/assets/brand/Yehack.svg" alt=""><span>YEHACK<small>PLAY · MAKE · WRITE</small></span></a>
+    <nav class="primary-nav" id="primary-nav" aria-label="主导航">
+      <a href="/" data-nav="home">首页</a><a href="/articles/" data-nav="articles">文章</a><a href="/games/" data-nav="games">游戏</a><a href="/tools/" data-nav="tools">工具</a><a href="/about/" data-nav="about">关于</a>
+    </nav>
+    <div class="header-actions">
+      <button class="background-toggle" type="button" aria-label="更换背景插画" title="更换背景插画"><span aria-hidden="true">▧</span></button>
+      <button class="style-toggle" type="button" aria-label="切换页面风格" title="切换页面风格"><span aria-hidden="true">Aa</span></button>
+      <button class="theme-toggle" type="button" aria-label="切换浅色主题" title="切换明暗主题"><span aria-hidden="true">◐</span></button>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+    </div>
+  </header>
   <span class="style-announcement" aria-live="polite" data-style-announcement></span>
   <main id="main" class="wrap archive-page">
     <header class="page-intro"><p class="eyebrow">JOURNAL / INDEX</p><h1>写下来，<br><span>再想清楚。</span></h1><p>关于游戏、工具、工程实践和一路上的小发现。按主题筛选，或者直接搜索。</p></header>
@@ -22,47 +53,40 @@
     <p class="result-count" data-status role="status">正在加载文章…</p>
     <div class="article-grid" data-article-list aria-live="polite">
       <!-- ARTICLE_CARDS_START -->
-      <article class="article-card"><a class="article-card-link" href="/articles/this-website-is-or-be-started-on-github/" aria-label="阅读文章：这个网站是在 GitHub 上开始的">
-        <img class="article-card-cover" src="/assets/data-meta/cover-website-journal.webp" alt="柔和色彩的抽象建站插画" loading="lazy" decoding="async" width="1600" height="900">
+      <article class="article-card"><a class="article-card-link" href="/article.html?slug=this-website-is-or-be-started-on-github" aria-label="阅读文章：这个网站是在 GitHub 上开始的">
+        <img class="article-card-cover" src="/articles/this-website-is-or-be-started-on-github/cover-480.webp" srcset="/articles/this-website-is-or-be-started-on-github/cover-480.webp 480w, /articles/this-website-is-or-be-started-on-github/cover.webp 1600w" sizes="(max-width: 760px) 96vw, 420px" width="480" height="270" alt="柔和色彩的抽象建站插画" loading="lazy" decoding="async">
         <div class="article-card-top"><span class="article-card-category">随笔</span><time datetime="2026-11-05">发表于 2026年11月5日</time></div>
-        <h2>这个网站是在 GitHub 上开始的</h2><p class="article-card-summary">记录一下这个网站的诞生过程，以及其中需要什么。</p>
-        <div class="article-card-bottom"><div class="tag-list"><span class="tag">随笔</span><span class="tag">网站</span><span class="tag">GitHub</span></div><span class="read-time">3 分钟阅读</span></div>
+        <h2>这个网站是在 GitHub 上开始的</h2>
+        <p class="article-card-summary">记录一下这个网站的诞生过程，以及其中需要什么。</p>
+        <div class="article-card-bottom"><div class="tag-list"><span class="tag">随笔</span><span class="tag">网站</span><span class="tag">GitHub</span></div><span class="read-time">4 分钟阅读</span></div>
       </a></article>
-      <article class="article-card"><a class="article-card-link" href="/articles/javascript-event-loop/" aria-label="阅读文章：深入理解 JavaScript 事件循环">
-        <img class="article-card-cover" src="/assets/data-meta/cover-event-loop.webp" alt="霓虹色调的城市插画" loading="lazy" decoding="async" width="1600" height="900">
+      <article class="article-card"><a class="article-card-link" href="/article.html?slug=javascript-event-loop" aria-label="阅读文章：深入理解 JavaScript 事件循环">
+        <img class="article-card-cover" src="/articles/javascript-event-loop/cover-480.webp" srcset="/articles/javascript-event-loop/cover-480.webp 480w, /articles/javascript-event-loop/cover.webp 1600w" sizes="(max-width: 760px) 96vw, 420px" width="480" height="270" alt="霓虹色调的城市插画" loading="lazy" decoding="async">
         <div class="article-card-top"><span class="article-card-category">前端</span><time datetime="2026-08-15">发表于 2026年8月15日</time></div>
-        <h2>深入理解 JavaScript 事件循环</h2><p class="article-card-summary">从宏任务到微任务，重新梳理浏览器与 Node.js 中异步代码的节奏。</p>
-        <div class="article-card-bottom"><div class="tag-list"><span class="tag">JavaScript</span><span class="tag">异步</span><span class="tag">原理</span></div><span class="read-time">1 分钟阅读</span></div>
+        <h2>深入理解 JavaScript 事件循环</h2>
+        <p class="article-card-summary">从宏任务到微任务，重新梳理浏览器与 Node.js 中异步代码的节奏。</p>
+        <div class="article-card-bottom"><div class="tag-list"><span class="tag">JavaScript</span><span class="tag">异步</span><span class="tag">原理</span></div><span class="read-time" title="最后更新：2026年10月5日">1 分钟阅读</span></div>
       </a></article>
-      <article class="article-card"><a class="article-card-link" href="/articles/css-grid-and-flexbox/" aria-label="阅读文章：CSS Grid 与 Flexbox 的取舍">
-        <img class="article-card-cover" src="/assets/data-meta/cover-css-layout.webp" alt="柔和色彩的风景插画" loading="lazy" decoding="async" width="1600" height="900">
+      <article class="article-card"><a class="article-card-link" href="/article.html?slug=css-grid-and-flexbox" aria-label="阅读文章：CSS Grid 与 Flexbox 的取舍">
+        <img class="article-card-cover" src="/articles/css-grid-and-flexbox/cover-480.webp" srcset="/articles/css-grid-and-flexbox/cover-480.webp 480w, /articles/css-grid-and-flexbox/cover.webp 1600w" sizes="(max-width: 760px) 96vw, 420px" width="480" height="270" alt="柔和色彩的风景插画" loading="lazy" decoding="async">
         <div class="article-card-top"><span class="article-card-category">前端</span><time datetime="2026-07-22">发表于 2026年7月22日</time></div>
-        <h2>CSS Grid 与 Flexbox 的取舍</h2><p class="article-card-summary">布局不是语法考试，理解空间关系之后，选择会变得很自然。</p>
-        <div class="article-card-bottom"><div class="tag-list"><span class="tag">CSS</span><span class="tag">布局</span><span class="tag">前端</span></div><span class="read-time">1 分钟阅读</span></div>
+        <h2>CSS Grid 与 Flexbox 的取舍</h2>
+        <p class="article-card-summary">布局不是语法考试，理解空间关系之后，选择会变得很自然。</p>
+        <div class="article-card-bottom"><div class="tag-list"><span class="tag">CSS</span><span class="tag">布局</span><span class="tag">前端</span></div><span class="read-time" title="最后更新：2026年10月5日">1 分钟阅读</span></div>
       </a></article>
-      <article class="article-card"><a class="article-card-link" href="/articles/improving-a-small-tool/" aria-label="阅读文章：把一个小工具做得更好用">
-        <img class="article-card-cover" src="/assets/data-meta/cover-tool-design.webp" alt="色彩丰富的抽象插画" loading="lazy" decoding="async" width="1600" height="900">
+      <article class="article-card"><a class="article-card-link" href="/article.html?slug=improving-a-small-tool" aria-label="阅读文章：把一个小工具做得更好用">
+        <img class="article-card-cover" src="/articles/improving-a-small-tool/cover-480.webp" srcset="/articles/improving-a-small-tool/cover-480.webp 480w, /articles/improving-a-small-tool/cover.webp 1600w" sizes="(max-width: 760px) 96vw, 420px" width="480" height="270" alt="色彩丰富的抽象插画" loading="lazy" decoding="async">
         <div class="article-card-top"><span class="article-card-category">设计</span><time datetime="2026-06-18">发表于 2026年6月18日</time></div>
-        <h2>把一个小工具做得更好用</h2><p class="article-card-summary">从输入状态、错误反馈到退出路径，记录一次工具界面的重新设计。</p>
-        <div class="article-card-bottom"><div class="tag-list"><span class="tag">设计</span><span class="tag">产品</span><span class="tag">工具</span></div><span class="read-time">1 分钟阅读</span></div>
+        <h2>把一个小工具做得更好用</h2>
+        <p class="article-card-summary">从输入状态、错误反馈到退出路径，记录一次工具界面的重新设计。</p>
+        <div class="article-card-bottom"><div class="tag-list"><span class="tag">设计</span><span class="tag">产品</span><span class="tag">工具</span></div><span class="read-time" title="最后更新：2026年10月5日">1 分钟阅读</span></div>
       </a></article>
-      <article class="article-card"><a class="article-card-link" href="/articles/lightweight-docker-environment/" aria-label="阅读文章：Docker 开发环境的轻量化实践">
-        <img class="article-card-cover" src="/assets/data-meta/cover-docker-environment.webp" alt="山谷中的建筑插画" loading="lazy" decoding="async" width="1600" height="900">
+      <article class="article-card"><a class="article-card-link" href="/article.html?slug=lightweight-docker-environment" aria-label="阅读文章：Docker 开发环境的轻量化实践">
+        <img class="article-card-cover" src="/articles/lightweight-docker-environment/cover-480.webp" srcset="/articles/lightweight-docker-environment/cover-480.webp 480w, /articles/lightweight-docker-environment/cover.webp 1600w" sizes="(max-width: 760px) 96vw, 420px" width="480" height="270" alt="山谷中的建筑插画" loading="lazy" decoding="async">
         <div class="article-card-top"><span class="article-card-category">工程</span><time datetime="2026-05-09">发表于 2026年5月9日</time></div>
-        <h2>Docker 开发环境的轻量化实践</h2><p class="article-card-summary">减少配置噪声，让本地环境更像项目的一部分，而不是额外的工作。</p>
-        <div class="article-card-bottom"><div class="tag-list"><span class="tag">Docker</span><span class="tag">工程</span><span class="tag">开发</span></div><span class="read-time">1 分钟阅读</span></div>
-      </a></article>
-      <article class="article-card"><a class="article-card-link" href="/articles/writing-useful-code-comments/" aria-label="阅读文章：写给未来自己的代码注释">
-        <img class="article-card-cover" src="/assets/data-meta/cover-code-comments.webp" alt="夜色中的列车插画" loading="lazy" decoding="async" width="1600" height="900">
-        <div class="article-card-top"><span class="article-card-category">写作</span><time datetime="2026-04-26">发表于 2026年4月26日</time></div>
-        <h2>写给未来自己的代码注释</h2><p class="article-card-summary">好的注释不解释显而易见的语法，它应该保存决策和上下文。</p>
-        <div class="article-card-bottom"><div class="tag-list"><span class="tag">写作</span><span class="tag">工程</span><span class="tag">协作</span></div><span class="read-time">1 分钟阅读</span></div>
-      </a></article>
-      <article class="article-card"><a class="article-card-link" href="/articles/learning-a-language-in-a-weekend/" aria-label="阅读文章：学习一门新语言的第一个周末">
-        <img class="article-card-cover" src="/assets/data-meta/cover-learning-weekend.webp" alt="星空下的村庄插画" loading="lazy" decoding="async" width="1600" height="900">
-        <div class="article-card-top"><span class="article-card-category">随笔</span><time datetime="2026-03-14">发表于 2026年3月14日</time></div>
-        <h2>学习一门新语言的第一个周末</h2><p class="article-card-summary">先做一个小而完整的东西，再去追逐所有看起来有趣的可能性。</p>
-        <div class="article-card-bottom"><div class="tag-list"><span class="tag">学习</span><span class="tag">随笔</span><span class="tag">编程</span></div><span class="read-time">1 分钟阅读</span></div>
+        <h2>Docker 开发环境的轻量化实践</h2>
+        <p class="article-card-summary">减少配置噪声，让本地环境更像项目的一部分，而不是额外的工作。</p>
+        <div class="article-card-bottom"><div class="tag-list"><span class="tag">Docker</span><span class="tag">工程</span><span class="tag">开发</span></div><span class="read-time" title="最后更新：2026年10月5日">1 分钟阅读</span></div>
       </a></article>
       <!-- ARTICLE_CARDS_END -->
     </div>

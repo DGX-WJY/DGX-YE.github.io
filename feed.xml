@@ -8,108 +8,90 @@
     <lastBuildDate>Thu, 05 Nov 2026 00:00:00 GMT</lastBuildDate>
     <item>
       <title>这个网站是在 GitHub 上开始的</title>
-      <link>https://www.yehack.com/articles/this-website-is-or-be-started-on-github/</link>
-      <guid>https://www.yehack.com/articles/this-website-is-or-be-started-on-github/</guid>
+      <link>https://www.yehack.com/article.html?slug=this-website-is-or-be-started-on-github</link>
+      <guid>https://www.yehack.com/article.html?slug=this-website-is-or-be-started-on-github</guid>
       <pubDate>Thu, 05 Nov 2026 00:00:00 GMT</pubDate>
       <description>记录一下这个网站的诞生过程，以及其中需要什么。</description>
-      <content:encoded>&lt;section class=&quot;article-section&quot;&gt;
-      &lt;p&gt;这个网站的源代码托管在 GitHub 上，并通过 GitHub Pages 发布。仓库保存 HTML、CSS、JavaScript 和 JSON 数据，Pages 直接提供生成后的静态文件。&lt;/p&gt;
-      &lt;p&gt;文章内容维护在 data/articles.json 中，运行 scripts/build-articles.mjs 会生成独立文章页、目录索引、RSS 和站点地图。开发时可以在本地启动 HTTP 服务预览，发布后不依赖常驻后端。&lt;/p&gt;
-      &lt;/section&gt;
-      &lt;section class=&quot;article-section&quot; aria-labelledby=&quot;article-section-title-2&quot;&gt;
-      &lt;h2 id=&quot;article-section-title-2&quot;&gt;从仓库到网站&lt;/h2&gt;
-      &lt;p&gt;具体步骤如下：&lt;/p&gt;
-      &lt;ol&gt;&lt;li&gt;创建 GitHub 仓库并启用 Pages；使用 username.github.io 仓库名时，可直接使用对应的默认域名。&lt;/li&gt;&lt;li&gt;克隆仓库并创建开发分支，先在本地验证页面与数据。&lt;/li&gt;&lt;li&gt;在 data/articles.json 中编写文章内容，使用唯一的小写 slug，并按需添加封面和媒体块。&lt;/li&gt;&lt;li&gt;运行 node scripts/build-articles.mjs，生成详情页、索引、RSS 和站点地图。&lt;/li&gt;&lt;li&gt;运行 node scripts/validate-site.mjs，检查文章数据、静态页面和本地资源链接。&lt;/li&gt;&lt;li&gt;提交并推送源数据及生成文件，由 GitHub Pages 发布；如需自定义域名，再配置 DNS 并添加 CNAME 文件。&lt;/li&gt;&lt;/ol&gt;
-      &lt;p&gt;为了让网站更易于维护，我选择了简洁的设计和结构，避免过多的依赖和复杂的配置。这样可以专注于内容创作，而不是技术细节。&lt;/p&gt;
-      &lt;p&gt;但这也给后续的技术升级留下更多空间和发展路线。无论是叠加新技术还是组合新功能，简单的基础架构都能让我们更容易理解和控制整个系统。&lt;/p&gt;
-      &lt;p&gt;在开发过程中，我也记录了一些遇到的问题和解决方案，希望对其他想在 GitHub 上搭建网站的人有所帮助。&lt;/p&gt;
-      &lt;/section&gt;
-      &lt;section class=&quot;article-section&quot; aria-labelledby=&quot;article-section-title-3&quot;&gt;
-      &lt;h2 id=&quot;article-section-title-3&quot;&gt;常见问题与处理&lt;/h2&gt;
-      &lt;p&gt;遇到的问题与解决方案：&lt;/p&gt;
-      &lt;ul&gt;&lt;li&gt;构建失败：重新运行文章构建脚本并查看终端报错，确认 JSON 数据格式正确。&lt;/li&gt;&lt;li&gt;自定义域名：检查 DNS 解析，并确保仓库中的 CNAME 与域名一致。&lt;/li&gt;&lt;li&gt;文章没有更新：确认已运行构建脚本，并将源数据和生成后的文件一并推送。&lt;/li&gt;&lt;li&gt;图片和媒体加载失败：资源统一放在 /assets/data-meta/，检查文件名大小写、路径和资源体积。&lt;/li&gt;&lt;li&gt;搜索引擎信息不完整：检查页面标题、描述、canonical、RSS 和 sitemap 是否已更新。&lt;/li&gt;&lt;li&gt;页面访问较慢：压缩图片并优先使用 WebP 等现代格式，视频使用合适的编码与尺寸。&lt;/li&gt;&lt;li&gt;版本回退困难：使用分支管理改动，并在发布前检查构建结果。&lt;/li&gt;&lt;li&gt;窄屏展示异常：使用响应式布局，并在手机尺寸下检查导航、正文和媒体。&lt;/li&gt;&lt;li&gt;需要收集反馈时：选择合适的联系或讨论入口，并说明第三方服务涉及的数据处理。&lt;/li&gt;&lt;li&gt;保障访问安全：使用 HTTPS，不要把敏感配置或密钥写入公开仓库。&lt;/li&gt;&lt;/ul&gt;
-      &lt;blockquote&gt;简单的基础架构可以让我们更容易理解和控制整个系统，也为后续升级留下空间。&lt;/blockquote&gt;
-      &lt;p&gt;总的来说，这个网站的建设过程让我对静态站点生成和 GitHub Pages 服务有了更深的了解。&lt;/p&gt;
-      &lt;p&gt;接下来就是不断更新内容和优化用户体验，让这个网站成为一个有价值的资源。&lt;/p&gt;
-      &lt;/section&gt;</content:encoded>
+      <content:encoded>&lt;p&gt;这个网站的源代码托管在 GitHub 上，并通过 GitHub Pages 发布。仓库保存 HTML、CSS、JavaScript、文章模块和 JSON 数据，Pages 直接提供生成后的静态文件。&lt;/p&gt;
+&lt;p&gt;文章内容维护在 articles/&amp;lt;slug&amp;gt;/article.js 中，每篇文章一个自包含目录，封面与图片、视频等媒体用相对路径放在同目录。运行 scripts/build-articles.mjs 会生成目录索引、RSS 和站点地图，并同步更新首页与归档的静态卡片；文章阅读页 /article.html?slug=&amp;lt;slug&amp;gt; 在运行时按需加载对应文章模块。开发时可以在本地启动 HTTP 服务预览，发布后不依赖常驻后端。&lt;/p&gt;
+&lt;h2&gt;从仓库到网站&lt;/h2&gt;
+&lt;p&gt;具体步骤如下：&lt;/p&gt;
+&lt;ol&gt;&lt;li&gt;创建 GitHub 仓库并启用 Pages；使用 username.github.io 仓库名时，可直接使用对应的默认域名。&lt;/li&gt;&lt;li&gt;克隆仓库并创建开发分支，先在本地验证页面与数据。&lt;/li&gt;&lt;li&gt;新建 articles/&amp;lt;slug&amp;gt;/ 目录并编写 article.js，slug 即小写目录名；按需添加封面和媒体块，媒体放在同目录并用 ./ 相对路径引用。&lt;/li&gt;&lt;li&gt;运行 npm run build（node scripts/build-articles.mjs），生成索引、RSS 和站点地图，并更新首页与归档的静态卡片。&lt;/li&gt;&lt;li&gt;运行 npm run validate（node scripts/validate-site.mjs），检查文章模块、静态页面和本地资源链接。&lt;/li&gt;&lt;li&gt;提交并推送源数据及生成文件，由 GitHub Pages 发布；如需自定义域名，再配置 DNS 并添加 CNAME 文件。&lt;/li&gt;&lt;/ol&gt;
+&lt;p&gt;为了让网站更易于维护，我选择了简洁的设计和结构，避免过多的依赖和复杂的配置。这样可以专注于内容创作，而不是技术细节。&lt;/p&gt;
+&lt;p&gt;但这也给后续的技术升级留下更多空间和发展路线。无论是叠加新技术还是组合新功能，简单的基础架构都能让我们更容易理解和控制整个系统。&lt;/p&gt;
+&lt;p&gt;在开发过程中，我也记录了一些遇到的问题和解决方案，希望对其他想在 GitHub 上搭建网站的人有所帮助。&lt;/p&gt;
+&lt;h2&gt;常见问题与处理&lt;/h2&gt;
+&lt;p&gt;遇到的问题与解决方案：&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;构建失败：重新运行文章构建脚本并查看终端报错，确认 article.js 字段与内容块格式符合约定。&lt;/li&gt;&lt;li&gt;自定义域名：检查 DNS 解析，并确保仓库中的 CNAME 与域名一致。&lt;/li&gt;&lt;li&gt;文章没有更新：确认已运行构建脚本，并将源数据和生成后的文件一并推送。&lt;/li&gt;&lt;li&gt;图片和媒体加载失败：资源放在对应文章目录中并用 ./ 相对路径引用，检查文件名大小写、路径和资源体积。&lt;/li&gt;&lt;li&gt;搜索引擎信息不完整：检查页面标题、描述、canonical、RSS 和 sitemap 是否已更新。&lt;/li&gt;&lt;li&gt;页面访问较慢：压缩图片并优先使用 WebP 等现代格式，视频使用合适的编码与尺寸。&lt;/li&gt;&lt;li&gt;版本回退困难：使用分支管理改动，并在发布前检查构建结果。&lt;/li&gt;&lt;li&gt;窄屏展示异常：使用响应式布局，并在手机尺寸下检查导航、正文和媒体。&lt;/li&gt;&lt;li&gt;需要收集反馈时：选择合适的联系或讨论入口，并说明第三方服务涉及的数据处理。&lt;/li&gt;&lt;li&gt;保障访问安全：使用 HTTPS，不要把敏感配置或密钥写入公开仓库。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;简单的基础架构可以让我们更容易理解和控制整个系统，也为后续升级留下空间。&lt;/blockquote&gt;
+&lt;p&gt;总的来说，这个网站的建设过程让我对静态站点生成和 GitHub Pages 服务有了更深的了解。&lt;/p&gt;
+&lt;p&gt;接下来就是不断更新内容和优化用户体验，让这个网站成为一个有价值的资源。&lt;/p&gt;</content:encoded>
     </item>
     <item>
       <title>深入理解 JavaScript 事件循环</title>
-      <link>https://www.yehack.com/articles/javascript-event-loop/</link>
-      <guid>https://www.yehack.com/articles/javascript-event-loop/</guid>
+      <link>https://www.yehack.com/article.html?slug=javascript-event-loop</link>
+      <guid>https://www.yehack.com/article.html?slug=javascript-event-loop</guid>
       <pubDate>Sat, 15 Aug 2026 00:00:00 GMT</pubDate>
       <description>从宏任务到微任务，重新梳理浏览器与 Node.js 中异步代码的节奏。</description>
-      <content:encoded>&lt;section class=&quot;article-section&quot;&gt;
-      &lt;p&gt;理解事件循环，关键不是背诵一张队列图，而是弄清楚 JavaScript 执行栈、任务队列和宿主环境之间如何交接工作。&lt;/p&gt;
-      &lt;p&gt;同步代码先在当前调用栈中运行。调用栈清空之后，宿主环境会安排已经就绪的任务继续执行。浏览器通常先处理微任务，再进入下一次渲染机会；定时器回调则要等到计时结束并排入任务队列后才能执行。&lt;/p&gt;
-      &lt;p&gt;因此，setTimeout(fn, 0) 并不意味着 fn 会立刻运行。它表示回调最早在后续任务中得到执行机会。Promise.then 这类微任务通常会在当前任务结束后、浏览器绘制之前运行。&lt;/p&gt;
-      &lt;p&gt;调试异步问题时，可以把代码按「当前任务、微任务、后续任务、渲染」分组逐步标注。与其猜测时间，不如明确每段工作进入了哪一类队列。&lt;/p&gt;
-      &lt;/section&gt;</content:encoded>
+      <content:encoded>&lt;p&gt;理解事件循环，关键不是背诵一张队列图，而是弄清楚 JavaScript 执行栈、任务队列和宿主环境之间如何交接工作。&lt;/p&gt;
+&lt;p&gt;同步代码先在当前调用栈中运行。调用栈清空之后，宿主环境会安排已经就绪的任务继续执行。浏览器通常先处理微任务，再进入下一次渲染机会；定时器回调则要等到计时结束并排入任务队列后才能执行。&lt;/p&gt;
+&lt;p&gt;因此，setTimeout(fn, 0) 并不意味着 fn 会立刻运行。它表示回调最早在后续任务中得到执行机会。Promise.then 这类微任务通常会在当前任务结束后、浏览器绘制之前运行。&lt;/p&gt;
+&lt;p&gt;调试异步问题时，可以把代码按「当前任务、微任务、后续任务、渲染」分组逐步标注。与其猜测时间，不如明确每段工作进入了哪一类队列。&lt;/p&gt;</content:encoded>
     </item>
     <item>
       <title>CSS Grid 与 Flexbox 的取舍</title>
-      <link>https://www.yehack.com/articles/css-grid-and-flexbox/</link>
-      <guid>https://www.yehack.com/articles/css-grid-and-flexbox/</guid>
+      <link>https://www.yehack.com/article.html?slug=css-grid-and-flexbox</link>
+      <guid>https://www.yehack.com/article.html?slug=css-grid-and-flexbox</guid>
       <pubDate>Wed, 22 Jul 2026 00:00:00 GMT</pubDate>
       <description>布局不是语法考试，理解空间关系之后，选择会变得很自然。</description>
-      <content:encoded>&lt;section class=&quot;article-section&quot;&gt;
-      &lt;p&gt;选择布局模型时，先问内容主要沿一个方向排列，还是需要同时控制行与列。这个问题往往比记住属性列表更有用。&lt;/p&gt;
-      &lt;p&gt;Flexbox 适合一维排列：导航栏、按钮组、工具栏以及需要根据内容伸缩的行列。它擅长分配剩余空间，也能自然处理元素顺序和对齐。&lt;/p&gt;
-      &lt;p&gt;Grid 更适合二维结构：页面分区、卡片矩阵和需要对齐行列轨道的布局。先定义轨道，再让内容进入网格，能让整体关系更明确。&lt;/p&gt;
-      &lt;p&gt;两者并不互斥。常见做法是外层用 Grid 管理页面区域，组件内部用 Flexbox 对齐按钮和文字。让布局跟随内容结构，而不是让内容迁就某个属性。&lt;/p&gt;
-      &lt;/section&gt;</content:encoded>
+      <content:encoded>&lt;p&gt;选择布局模型时，先问内容主要沿一个方向排列，还是需要同时控制行与列。这个问题往往比记住属性列表更有用。&lt;/p&gt;
+&lt;p&gt;Flexbox 适合一维排列：导航栏、按钮组、工具栏以及需要根据内容伸缩的行列。它擅长分配剩余空间，也能自然处理元素顺序和对齐。&lt;/p&gt;
+&lt;p&gt;Grid 更适合二维结构：页面分区、卡片矩阵和需要对齐行列轨道的布局。先定义轨道，再让内容进入网格，能让整体关系更明确。&lt;/p&gt;
+&lt;p&gt;两者并不互斥。常见做法是外层用 Grid 管理页面区域，组件内部用 Flexbox 对齐按钮和文字。让布局跟随内容结构，而不是让内容迁就某个属性。&lt;/p&gt;</content:encoded>
     </item>
     <item>
       <title>把一个小工具做得更好用</title>
-      <link>https://www.yehack.com/articles/improving-a-small-tool/</link>
-      <guid>https://www.yehack.com/articles/improving-a-small-tool/</guid>
+      <link>https://www.yehack.com/article.html?slug=improving-a-small-tool</link>
+      <guid>https://www.yehack.com/article.html?slug=improving-a-small-tool</guid>
       <pubDate>Thu, 18 Jun 2026 00:00:00 GMT</pubDate>
       <description>从输入状态、错误反馈到退出路径，记录一次工具界面的重新设计。</description>
-      <content:encoded>&lt;section class=&quot;article-section&quot;&gt;
-      &lt;p&gt;工具的价值不在于按钮数量，而在于用户能不能顺利完成一件明确的事情。重新设计时，我先把任务拆成输入、处理、结果和下一步。&lt;/p&gt;
-      &lt;p&gt;输入区域应说明接受什么内容；操作按钮应使用清楚的动词；处理失败时则要给出可理解的原因和恢复方法。仅仅显示「错误」并不能帮助用户继续。&lt;/p&gt;
-      &lt;p&gt;结果出现以后，也要考虑复制、清空、再次处理等常见后续动作。把高频动作放在结果附近，能减少视线来回移动。&lt;/p&gt;
-      &lt;p&gt;最后检查键盘操作、窄屏布局和空输入状态。小工具只有在边界条件也易懂时，才真正显得轻巧。&lt;/p&gt;
-      &lt;/section&gt;</content:encoded>
+      <content:encoded>&lt;p&gt;工具的价值不在于按钮数量，而在于用户能不能顺利完成一件明确的事情。重新设计时，我先把任务拆成输入、处理、结果和下一步。&lt;/p&gt;
+&lt;p&gt;输入区域应说明接受什么内容；操作按钮应使用清楚的动词；处理失败时则要给出可理解的原因和恢复方法。仅仅显示「错误」并不能帮助用户继续。&lt;/p&gt;
+&lt;p&gt;结果出现以后，也要考虑复制、清空、再次处理等常见后续动作。把高频动作放在结果附近，能减少视线来回移动。&lt;/p&gt;
+&lt;p&gt;最后检查键盘操作、窄屏布局和空输入状态。小工具只有在边界条件也易懂时，才真正显得轻巧。&lt;/p&gt;</content:encoded>
     </item>
     <item>
       <title>Docker 开发环境的轻量化实践</title>
-      <link>https://www.yehack.com/articles/lightweight-docker-environment/</link>
-      <guid>https://www.yehack.com/articles/lightweight-docker-environment/</guid>
+      <link>https://www.yehack.com/article.html?slug=lightweight-docker-environment</link>
+      <guid>https://www.yehack.com/article.html?slug=lightweight-docker-environment</guid>
       <pubDate>Sat, 09 May 2026 00:00:00 GMT</pubDate>
       <description>减少配置噪声，让本地环境更像项目的一部分，而不是额外的工作。</description>
-      <content:encoded>&lt;section class=&quot;article-section&quot;&gt;
-      &lt;p&gt;容器化开发环境的目标，是让团队成员用一致的方式启动项目，而不是把每个基础设施都搬进 compose 文件。&lt;/p&gt;
-      &lt;p&gt;先列出应用真正依赖的服务，再为它们设置明确端口、健康检查和持久化边界。开发环境里容易变化的数据，应该放在可单独清理的卷中。&lt;/p&gt;
-      &lt;p&gt;镜像版本要固定，敏感配置通过环境变量或本地忽略文件注入，不要写入仓库。服务之间使用稳定的服务名通信，避免依赖某位开发者机器上的地址。&lt;/p&gt;
-      &lt;p&gt;保持启动命令简短，并在 README 中写清楚首次启动、重置数据和排查日志的方法。环境是否轻量，最终看新人能否少走弯路。&lt;/p&gt;
-      &lt;/section&gt;</content:encoded>
+      <content:encoded>&lt;p&gt;容器化开发环境的目标，是让团队成员用一致的方式启动项目，而不是把每个基础设施都搬进 compose 文件。&lt;/p&gt;
+&lt;p&gt;先列出应用真正依赖的服务，再为它们设置明确端口、健康检查和持久化边界。开发环境里容易变化的数据，应该放在可单独清理的卷中。&lt;/p&gt;
+&lt;p&gt;镜像版本要固定，敏感配置通过环境变量或本地忽略文件注入，不要写入仓库。服务之间使用稳定的服务名通信，避免依赖某位开发者机器上的地址。&lt;/p&gt;
+&lt;p&gt;保持启动命令简短，并在 README 中写清楚首次启动、重置数据和排查日志的方法。环境是否轻量，最终看新人能否少走弯路。&lt;/p&gt;</content:encoded>
     </item>
     <item>
       <title>写给未来自己的代码注释</title>
-      <link>https://www.yehack.com/articles/writing-useful-code-comments/</link>
-      <guid>https://www.yehack.com/articles/writing-useful-code-comments/</guid>
+      <link>https://www.yehack.com/article.html?slug=writing-useful-code-comments</link>
+      <guid>https://www.yehack.com/article.html?slug=writing-useful-code-comments</guid>
       <pubDate>Sun, 26 Apr 2026 00:00:00 GMT</pubDate>
       <description>好的注释不解释显而易见的语法，它应该保存决策和上下文。</description>
-      <content:encoded>&lt;section class=&quot;article-section&quot;&gt;
-      &lt;p&gt;代码已经表达了「做了什么」，注释更适合记录「为什么这样做」。解释一行简单赋值的注释，很快就会和代码一起过时。&lt;/p&gt;
-      &lt;p&gt;值得留下的上下文包括约束来源、看似奇怪的兼容处理、取舍过的方案，以及未来修改时需要重新验证的假设。&lt;/p&gt;
-      &lt;p&gt;注释也需要维护。代码行为改变时，如果注释仍然描述旧行为，它会比没有注释更容易误导读者。&lt;/p&gt;
-      &lt;p&gt;写注释前先考虑是否能通过更准确的命名或更小的函数表达意图。那些仍无法从代码中看出的决策，再用简短文字留下来。&lt;/p&gt;
-      &lt;/section&gt;</content:encoded>
+      <content:encoded>&lt;p&gt;代码已经表达了「做了什么」，注释更适合记录「为什么这样做」。解释一行简单赋值的注释，很快就会和代码一起过时。&lt;/p&gt;
+&lt;p&gt;值得留下的上下文包括约束来源、看似奇怪的兼容处理、取舍过的方案，以及未来修改时需要重新验证的假设。&lt;/p&gt;
+&lt;p&gt;注释也需要维护。代码行为改变时，如果注释仍然描述旧行为，它会比没有注释更容易误导读者。&lt;/p&gt;
+&lt;p&gt;写注释前先考虑是否能通过更准确的命名或更小的函数表达意图。那些仍无法从代码中看出的决策，再用简短文字留下来。&lt;/p&gt;</content:encoded>
     </item>
     <item>
       <title>学习一门新语言的第一个周末</title>
-      <link>https://www.yehack.com/articles/learning-a-language-in-a-weekend/</link>
-      <guid>https://www.yehack.com/articles/learning-a-language-in-a-weekend/</guid>
+      <link>https://www.yehack.com/article.html?slug=learning-a-language-in-a-weekend</link>
+      <guid>https://www.yehack.com/article.html?slug=learning-a-language-in-a-weekend</guid>
       <pubDate>Sat, 14 Mar 2026 00:00:00 GMT</pubDate>
       <description>先做一个小而完整的东西，再去追逐所有看起来有趣的可能性。</description>
-      <content:encoded>&lt;section class=&quot;article-section&quot;&gt;
-      &lt;p&gt;刚接触一门新语言时，文档、教程和生态工具都显得很有吸引力。很容易把整个周末花在比较路线，却没有运行过自己的程序。&lt;/p&gt;
-      &lt;p&gt;我更喜欢先做一个范围很小、但从输入到输出完整闭环的东西。过程中遇到的问题会自然指出下一段应该学习什么。&lt;/p&gt;
-      &lt;p&gt;第一个版本不需要优雅，也不用覆盖所有边界。关键是能够运行、能够修改，并且能清楚说出自己还不理解哪一部分。&lt;/p&gt;
-      &lt;p&gt;学完周末之后，留下一份能重新打开的代码和几条真实问题，比一长串待看的链接更有用。&lt;/p&gt;
-      &lt;/section&gt;</content:encoded>
+      <content:encoded>&lt;p&gt;刚接触一门新语言时，文档、教程和生态工具都显得很有吸引力。很容易把整个周末花在比较路线，却没有运行过自己的程序。&lt;/p&gt;
+&lt;p&gt;我更喜欢先做一个范围很小、但从输入到输出完整闭环的东西。过程中遇到的问题会自然指出下一段应该学习什么。&lt;/p&gt;
+&lt;p&gt;第一个版本不需要优雅，也不用覆盖所有边界。关键是能够运行、能够修改，并且能清楚说出自己还不理解哪一部分。&lt;/p&gt;
+&lt;p&gt;学完周末之后，留下一份能重新打开的代码和几条真实问题，比一长串待看的链接更有用。&lt;/p&gt;</content:encoded>
     </item>
   </channel>
 </rss>

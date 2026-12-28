@@ -1,0 +1,10 @@
+{
+  "name": "yehack-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-articles.mjs",
+    "validate": "node scripts/validate-site.mjs",
+    "dev": "node scripts/serve.mjs"
+  }
+}

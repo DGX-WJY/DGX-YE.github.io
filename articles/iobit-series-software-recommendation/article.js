@@ -7,7 +7,7 @@ export default {
   category: '开发',
   tags: ['Windows', '软件推荐', '系统优化'],
 
-  cover: './cover.webp',
+  cover: './IObit.webp',
   coverAlt: 'IObit 系列软件合集封面，展示多款工具图标与电脑维护主题',
 
   content: [

@@ -3,8 +3,9 @@ export default {
   title: 'IObit 系列软件合集推荐：一套工具把 Windows 维护全包了',
   summary: '从系统清理、驱动更新到软件卸载与隐私防护，IObit 全家桶免费版已经够用，本文按场景拆解最值得装的几款。',
   date: '2026-12-29',
+  updated: '2026-12-30',
   category: '开发',
-  tags: ['Windows', '工具推荐', '系统优化'],
+  tags: ['Windows', '软件推荐', '系统优化'],
 
   cover: './cover.webp',
   coverAlt: 'IObit 系列软件合集封面，展示多款工具图标与电脑维护主题',

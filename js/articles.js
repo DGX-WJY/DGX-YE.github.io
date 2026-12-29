@@ -23,7 +23,7 @@ function formatDate(value) {
 }
 
 function articleHref(slug) {
-  return `/articles/?slug=${encodeURIComponent(slug)}`;
+  return `/article/?slug=${encodeURIComponent(slug)}`;
 }
 
 function makeCard(article) {

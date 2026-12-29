@@ -1,6 +1,7 @@
 .catalog-page { min-height: 65vh; }
 .catalog-controls { margin-bottom: 15px; }
 .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.catalog-grid > .loading-note, .catalog-grid > .empty-state { grid-column: 1 / -1; }
 .catalog-card { position: relative; display: flex; min-width: 0; min-height: 255px; flex-direction: column; padding: 20px; border: 1px solid var(--line); background: var(--panel); transition: border-color .2s, transform .2s, background .2s; }
 .catalog-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--faint); font: 0.875rem/1.5 var(--mono); overflow-wrap: anywhere; }
 .catalog-card-index { color: var(--accent); }

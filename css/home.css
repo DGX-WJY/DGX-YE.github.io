@@ -16,6 +16,7 @@
 .hero-note > p strong { color: var(--accent); font-weight: 600; }
 .home-section { padding: 32px 0 96px; }
 .home-article-list { border-top: 1px solid var(--line); }
+.home-article-list > .loading-note, .home-article-list > .empty-state { margin: 0; border: 0; border-bottom: 1px solid var(--line); }
 .home-article { display: grid; grid-template-columns: 70px minmax(64px, 92px) minmax(0, 1fr) auto auto; grid-template-areas: "cover date copy category arrow"; align-items: center; gap: clamp(10px, 1.6vw, 16px); padding: 19px 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 94%, transparent); color: var(--ink); overflow-wrap: anywhere; }
 .home-article:not(:has(.home-article-cover)) { grid-template-columns: minmax(64px, 92px) minmax(0, 1fr) auto auto; grid-template-areas: "date copy category arrow"; }
 .home-article-cover { grid-area: cover; width: 70px; height: 56px; aspect-ratio: 5 / 4; object-fit: cover; background: var(--panel); }

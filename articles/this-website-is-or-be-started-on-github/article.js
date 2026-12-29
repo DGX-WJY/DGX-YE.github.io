@@ -12,8 +12,8 @@ export default {
   cover: "./cover.webp",
   coverAlt: "柔和色彩的抽象建站插画",
   content: [
-    "这个网站的源代码托管在 GitHub 上，并通过 GitHub Pages 发布。仓库保存 HTML、CSS、JavaScript、文章模块和 JSON 数据，Pages 直接提供生成后的静态文件。",
-    "文章内容维护在 articles/<slug>/article.js 中，每篇文章一个自包含目录，封面与图片、视频等媒体用相对路径放在同目录。运行 scripts/build-articles.mjs 会生成目录索引、RSS 和站点地图，并同步更新首页与归档的静态卡片；文章阅读页 /article.html?slug=<slug> 在运行时按需加载对应文章模块。开发时可以在本地启动 HTTP 服务预览，发布后不依赖常驻后端。",
+    "这个网站的源代码托管在 GitHub 上，并通过 GitHub Pages 发布。仓库保存 HTML、CSS、JavaScript、页面与文章模块以及构建生成的数据文件，Pages 直接提供生成后的静态文件。",
+    "站点通过页面清单 scripts/pages.mjs 管理：构建时会为每个页面注入统一的导航与页脚，并生成站点地图中的固定路由。每个页面使用固定的 HTML 骨架，文案和列表数据放在各自目录的 data/ 下（about/data/page.js、articles/data/page.js 与 articles.json、games/data/、tools/data/），由浏览器端的 JavaScript 动态读取并渲染。文章内容维护在 articles/<slug>/article.js 中，每篇文章一个自包含目录，封面与图片、视频等媒体用相对路径放在同目录；文章阅读页 /article/?slug=<slug> 在运行时按需加载对应文章模块，旧的 /article.html?slug= 与 /articles/<slug>/ 地址会由 404 页面脚本跳转过去。工具箱中每个工具是一个自包含目录 tools/<slug>/tool.js，自带元数据并负责自己的界面与交互。运行 npm run build 会生成索引、RSS 和站点地图并完成页面注入；开发时可以在本地启动 HTTP 服务预览，发布后不依赖常驻后端。",
     {
       "type": "heading",
       "text": "从仓库到网站",
@@ -27,8 +27,9 @@ export default {
         "创建 GitHub 仓库并启用 Pages；使用 username.github.io 仓库名时，可直接使用对应的默认域名。",
         "克隆仓库并创建开发分支，先在本地验证页面与数据。",
         "新建 articles/<slug>/ 目录并编写 article.js，slug 即小写目录名；按需添加封面和媒体块，媒体放在同目录并用 ./ 相对路径引用。",
-        "运行 npm run build（node scripts/build-articles.mjs），生成索引、RSS 和站点地图，并更新首页与归档的静态卡片。",
-        "运行 npm run validate（node scripts/validate-site.mjs），检查文章模块、静态页面和本地资源链接。",
+        "新增或删除页面、工具时，只需在对应目录新增或删除内容、同步更新页面清单 scripts/pages.mjs，并运行构建与校验。",
+        "运行 npm run build，根据页面清单注入统一的导航与页脚，生成文章与工具的索引、RSS 和站点地图。",
+        "运行 npm run validate，检查文章模块、页面数据文件、工具模块、静态页面和本地资源链接。",
         "提交并推送源数据及生成文件，由 GitHub Pages 发布；如需自定义域名，再配置 DNS 并添加 CNAME 文件。"
       ]
     },
@@ -45,9 +46,9 @@ export default {
       "type": "list",
       "ordered": false,
       "items": [
-        "构建失败：重新运行文章构建脚本并查看终端报错，确认 article.js 字段与内容块格式符合约定。",
+        "构建失败：重新运行 npm run build 并查看终端报错，确认 article.js 字段与内容块格式、页面数据文件和页面清单符合约定。",
         "自定义域名：检查 DNS 解析，并确保仓库中的 CNAME 与域名一致。",
-        "文章没有更新：确认已运行构建脚本，并将源数据和生成后的文件一并推送。",
+        "文章或页面没有更新：确认已运行 npm run build，并将源数据和生成后的文件一并推送。",
         "图片和媒体加载失败：资源放在对应文章目录中并用 ./ 相对路径引用，检查文件名大小写、路径和资源体积。",
         "搜索引擎信息不完整：检查页面标题、描述、canonical、RSS 和 sitemap 是否已更新。",
         "页面访问较慢：压缩图片并优先使用 WebP 等现代格式，视频使用合适的编码与尺寸。",

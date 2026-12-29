@@ -1,15 +1,67 @@
-import { $, el, fetchJson } from './utils.js';
+import { $, el, fetchJson, importData, renderPageIntro } from './utils.js';
 
 function init() {
-  const page = document.body ? document.body.dataset.page : '';
-  const type = page === 'games' ? 'games' : 'tools';
-  const endpoint = type === 'games' ? '/data/games.json' : '/data/tools.json';
-  const catalog = $('[data-catalog]');
+  const grid = $('[data-catalog]');
+  if (!grid) return;
+  const kind = grid.dataset.catalog || 'tools';
+  const source = grid.dataset.source;
   const search = $('[data-search]');
   const filter = $('[data-filter]');
   const status = $('[data-status]');
-  if (!catalog) return;
+  const noteEl = $('[data-catalog-note]');
+  const introEl = $('.page-intro');
+  const main = grid.closest('main');
+  const pageSource = main && main.dataset.pageContent ? main.dataset.pageContent : '';
   let entries = [];
+  let hasRendered = false;
+
+  function renderNote(note) {
+    if (!noteEl || !note || typeof note !== 'object') return;
+    const symbol = el('span', 'note-symbol', typeof note.symbol === 'string' ? note.symbol : '');
+    const body = el('p');
+    const text = typeof note.text === 'string' ? note.text : '';
+    if (text) body.append(text);
+    if (note.link && typeof note.link === 'object') {
+      if (text) body.append(el('br'));
+      const link = el('a', '', typeof note.link.label === 'string' ? note.link.label : '');
+      link.href = note.link.href || '#';
+      body.append(link);
+    }
+    noteEl.replaceChildren(symbol, body);
+  }
+
+  async function loadPageContent(path) {
+    try {
+      const data = await importData(path);
+      if (!data || typeof data !== 'object') throw new Error('页面文案格式无效');
+      if (introEl) renderPageIntro(introEl, data.intro);
+      if (search) {
+        search.placeholder = typeof data.searchPlaceholder === 'string' ? data.searchPlaceholder : '';
+      }
+      if (filter) {
+        if (!filter.options.length) filter.append(new Option('', ''));
+        if (typeof data.filterAllLabel === 'string') filter.options[0].textContent = data.filterAllLabel;
+      }
+      if (status && !hasRendered && typeof data.loadingText === 'string') {
+        status.textContent = data.loadingText;
+      }
+      if (noteEl && data.note) renderNote(data.note);
+    } catch (error) {
+      console.error('[Catalog] Could not load the page content.', error);
+      if (introEl) introEl.replaceChildren(el('p', 'empty-state', `页面文案加载失败：${error.message}`));
+    }
+  }
+
+  function rebuildFilterOptions() {
+    if (!filter || !filter.dataset || !filter.dataset.filter) return;
+    const key = filter.dataset.filter;
+    const selected = filter.value;
+    const firstLabel = filter.options.length ? filter.options[0].textContent : '';
+    const values = [...new Set(entries.map((entry) => entry && entry[key]).filter((value) => typeof value === 'string' && value))]
+      .sort((a, b) => a.localeCompare(b, 'zh-CN'));
+    filter.replaceChildren(new Option(firstLabel, ''), ...values.map((value) => new Option(value, value)));
+    filter.value = values.includes(selected) ? selected : '';
+  }
 
   function render() {
     const query = search ? search.value.trim().toLocaleLowerCase() : '';
@@ -26,13 +78,14 @@ function init() {
         .toLocaleLowerCase();
       return searchable.includes(query);
     });
-    catalog.replaceChildren();
+    hasRendered = true;
+    grid.replaceChildren();
     visible.forEach((entry, index) => {
       const card = el('article', 'catalog-card');
       const top = el('div', 'catalog-card-top');
       top.append(
         el('span', 'catalog-card-index', String(index + 1).padStart(2, '0')),
-        el('span', '', type === 'games' ? entry.platform : entry.category)
+        el('span', '', kind === 'games' ? entry.platform : entry.category)
       );
       const tags = el('div', 'tag-list');
       const entryTags = Array.isArray(entry.tags) ? entry.tags : [];
@@ -44,36 +97,42 @@ function init() {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         card.append(link);
-      } else if (type === 'tools') {
+      } else if (kind === 'tools') {
         const link = el('a', 'catalog-link', '打开工具 ↓');
         link.href = `#tool-${entry.slug}`;
         card.append(link);
       }
-      catalog.append(card);
+      grid.append(card);
     });
-    if (status) status.textContent = `${visible.length} / ${entries.length} ${type === 'games' ? '款游戏' : '项工具'}`;
-    if (!visible.length) catalog.append(el('p', 'empty-state', entries.length ? '没有找到匹配项。' : '目录还没有内容。'));
+    if (status) status.textContent = `${visible.length} / ${entries.length} ${kind === 'games' ? '款游戏' : '项工具'}`;
+    if (!visible.length) grid.append(el('p', 'empty-state', entries.length ? '没有找到匹配项。' : '目录还没有内容。'));
   }
 
   if (search) search.addEventListener('input', render);
   if (filter) filter.addEventListener('change', render);
 
-  fetchJson(endpoint)
+  if (pageSource) loadPageContent(pageSource);
+
+  if (!source) {
+    console.error('[Catalog] Missing catalog data source.');
+    if (status) status.textContent = '目录加载失败：缺少数据源';
+    grid.replaceChildren(el('p', 'empty-state', '请检查网络连接或数据文件后重试。'));
+    return;
+  }
+
+  fetchJson(source)
     .then((data) => {
-      if (!Array.isArray(data)) throw new Error('目录格式无效');
-      entries = data;
-      if (filter && filter.dataset && filter.dataset.filter) {
-        const key = filter.dataset.filter;
-        const filterValues = [...new Set(entries.map((entry) => entry && entry[key]).filter(Boolean))]
-          .sort((a, b) => a.localeCompare(b, 'zh-CN'));
-        filterValues.forEach((value) => filter.add(new Option(value, value)));
-      }
+      const list = Array.isArray(data) ? data : (data && Array.isArray(data.tools) ? data.tools : null);
+      if (!list) throw new Error('目录格式无效');
+      entries = list;
+      rebuildFilterOptions();
       render();
     })
     .catch((error) => {
-      console.error(`[Catalog] Could not load ${type} catalog.`, error);
+      console.error(`[Catalog] Could not load ${kind} catalog.`, error);
+      hasRendered = true;
       if (status) status.textContent = `目录加载失败：${error.message}`;
-      catalog.replaceChildren(el('p', 'empty-state', '请检查网络连接或数据文件后重试。'));
+      grid.replaceChildren(el('p', 'empty-state', '请检查网络连接或数据文件后重试。'));
     });
 }
 

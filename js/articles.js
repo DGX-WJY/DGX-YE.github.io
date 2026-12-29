@@ -1,6 +1,7 @@
-import { $, el, fetchJson } from './utils.js';
+import { $, el, fetchJson, importData, renderPageIntro } from './utils.js';
 
 const PAGE_SIZE = 5;
+const DEFAULT_SOURCE = '/articles/data/articles.json';
 const dateFormatter = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UTC' });
 
 const list = $('[data-article-list]');
@@ -9,20 +10,26 @@ const search = $('[data-search]');
 const category = $('[data-category]');
 const topics = $('[data-topics]');
 const pagination = $('[data-pagination]');
+const introEl = $('[data-page-content]');
 
 let articles = [];
 let activeTopic = '';
 let currentPage = 1;
 let updatedAt = '';
+let source = DEFAULT_SOURCE;
 
 function formatDate(value) {
   return dateFormatter.format(new Date(`${value}T00:00:00Z`));
 }
 
+function articleHref(slug) {
+  return `/article/?slug=${encodeURIComponent(slug)}`;
+}
+
 function makeCard(article) {
   const card = el('article', 'article-card');
   const link = el('a', 'article-card-link');
-  link.href = `/article.html?slug=${encodeURIComponent(article.slug)}`;
+  link.href = articleHref(article.slug);
   link.setAttribute('aria-label', `阅读文章：${article.title}`);
   if (article.cover) {
     const cover = el('img', 'article-card-cover');
@@ -149,7 +156,7 @@ function bindEvents() {
 }
 
 async function loadFeed() {
-  const feed = await fetchJson('/data/articles-index.json');
+  const feed = await fetchJson(source);
   if (!feed || !Array.isArray(feed.articles)) throw new Error('文章目录格式无效');
   return feed;
 }
@@ -182,16 +189,32 @@ async function syncArticles() {
     applyFeed(await loadFeed());
   } catch (error) {
     console.error('[Articles] Could not synchronize the article index.', error);
-    if (status) status.textContent = `文章同步失败：${error.message}${articles.length ? '；保留上次成功加载的文章' : ''}`;
-    if (list && !articles.length && !list.querySelector('.article-card')) {
-      list.replaceChildren(el('p', 'empty-state', '请检查网络连接后刷新页面。'));
+    if (status) status.textContent = `文章同步失败：${error.message}`;
+    if (list) list.replaceChildren(el('p', 'empty-state', '请检查网络连接后刷新页面。'));
+  }
+}
+
+async function loadPageContent() {
+  if (!introEl) return;
+  const pageSource = introEl.dataset.pageContent || '/articles/data/page.js';
+  try {
+    const data = await importData(pageSource);
+    if (!data || typeof data !== 'object') throw new Error('页面文案格式无效');
+    renderPageIntro(introEl, data.intro);
+    if (search) {
+      search.placeholder = typeof data.searchPlaceholder === 'string' ? data.searchPlaceholder : '';
     }
+  } catch (error) {
+    console.error('[Articles] Could not load the page content.', error);
+    introEl.replaceChildren(el('p', 'empty-state', `页面文案加载失败：${error.message}`));
   }
 }
 
 function init() {
   if (!list) return;
+  source = list.dataset.source || DEFAULT_SOURCE;
   bindEvents();
+  loadPageContent();
   syncArticles();
 }
 

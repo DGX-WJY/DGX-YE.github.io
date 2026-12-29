@@ -8,29 +8,29 @@
     <lastBuildDate>Thu, 05 Nov 2026 00:00:00 GMT</lastBuildDate>
     <item>
       <title>这个网站是在 GitHub 上开始的</title>
-      <link>https://www.yehack.com/article.html?slug=this-website-is-or-be-started-on-github</link>
-      <guid>https://www.yehack.com/article.html?slug=this-website-is-or-be-started-on-github</guid>
+      <link>https://www.yehack.com/article/?slug=this-website-is-or-be-started-on-github</link>
+      <guid>https://www.yehack.com/article/?slug=this-website-is-or-be-started-on-github</guid>
       <pubDate>Thu, 05 Nov 2026 00:00:00 GMT</pubDate>
       <description>记录一下这个网站的诞生过程，以及其中需要什么。</description>
-      <content:encoded>&lt;p&gt;这个网站的源代码托管在 GitHub 上，并通过 GitHub Pages 发布。仓库保存 HTML、CSS、JavaScript、文章模块和 JSON 数据，Pages 直接提供生成后的静态文件。&lt;/p&gt;
-&lt;p&gt;文章内容维护在 articles/&amp;lt;slug&amp;gt;/article.js 中，每篇文章一个自包含目录，封面与图片、视频等媒体用相对路径放在同目录。运行 scripts/build-articles.mjs 会生成目录索引、RSS 和站点地图，并同步更新首页与归档的静态卡片；文章阅读页 /article.html?slug=&amp;lt;slug&amp;gt; 在运行时按需加载对应文章模块。开发时可以在本地启动 HTTP 服务预览，发布后不依赖常驻后端。&lt;/p&gt;
+      <content:encoded>&lt;p&gt;这个网站的源代码托管在 GitHub 上，并通过 GitHub Pages 发布。仓库保存 HTML、CSS、JavaScript、页面与文章模块以及构建生成的数据文件，Pages 直接提供生成后的静态文件。&lt;/p&gt;
+&lt;p&gt;站点通过页面清单 scripts/pages.mjs 管理：构建时会为每个页面注入统一的导航与页脚，并生成站点地图中的固定路由。每个页面使用固定的 HTML 骨架，文案和列表数据放在各自目录的 data/ 下（about/data/page.js、articles/data/page.js 与 articles.json、games/data/、tools/data/），由浏览器端的 JavaScript 动态读取并渲染。文章内容维护在 articles/&amp;lt;slug&amp;gt;/article.js 中，每篇文章一个自包含目录，封面与图片、视频等媒体用相对路径放在同目录；文章阅读页 /article/?slug=&amp;lt;slug&amp;gt; 在运行时按需加载对应文章模块，旧的 /article.html?slug= 与 /articles/&amp;lt;slug&amp;gt;/ 地址会由 404 页面脚本跳转过去。工具箱中每个工具是一个自包含目录 tools/&amp;lt;slug&amp;gt;/tool.js，自带元数据并负责自己的界面与交互。运行 npm run build 会生成索引、RSS 和站点地图并完成页面注入；开发时可以在本地启动 HTTP 服务预览，发布后不依赖常驻后端。&lt;/p&gt;
 &lt;h2&gt;从仓库到网站&lt;/h2&gt;
 &lt;p&gt;具体步骤如下：&lt;/p&gt;
-&lt;ol&gt;&lt;li&gt;创建 GitHub 仓库并启用 Pages；使用 username.github.io 仓库名时，可直接使用对应的默认域名。&lt;/li&gt;&lt;li&gt;克隆仓库并创建开发分支，先在本地验证页面与数据。&lt;/li&gt;&lt;li&gt;新建 articles/&amp;lt;slug&amp;gt;/ 目录并编写 article.js，slug 即小写目录名；按需添加封面和媒体块，媒体放在同目录并用 ./ 相对路径引用。&lt;/li&gt;&lt;li&gt;运行 npm run build（node scripts/build-articles.mjs），生成索引、RSS 和站点地图，并更新首页与归档的静态卡片。&lt;/li&gt;&lt;li&gt;运行 npm run validate（node scripts/validate-site.mjs），检查文章模块、静态页面和本地资源链接。&lt;/li&gt;&lt;li&gt;提交并推送源数据及生成文件，由 GitHub Pages 发布；如需自定义域名，再配置 DNS 并添加 CNAME 文件。&lt;/li&gt;&lt;/ol&gt;
+&lt;ol&gt;&lt;li&gt;创建 GitHub 仓库并启用 Pages；使用 username.github.io 仓库名时，可直接使用对应的默认域名。&lt;/li&gt;&lt;li&gt;克隆仓库并创建开发分支，先在本地验证页面与数据。&lt;/li&gt;&lt;li&gt;新建 articles/&amp;lt;slug&amp;gt;/ 目录并编写 article.js，slug 即小写目录名；按需添加封面和媒体块，媒体放在同目录并用 ./ 相对路径引用。&lt;/li&gt;&lt;li&gt;新增或删除页面、工具时，只需在对应目录新增或删除内容、同步更新页面清单 scripts/pages.mjs，并运行构建与校验。&lt;/li&gt;&lt;li&gt;运行 npm run build，根据页面清单注入统一的导航与页脚，生成文章与工具的索引、RSS 和站点地图。&lt;/li&gt;&lt;li&gt;运行 npm run validate，检查文章模块、页面数据文件、工具模块、静态页面和本地资源链接。&lt;/li&gt;&lt;li&gt;提交并推送源数据及生成文件，由 GitHub Pages 发布；如需自定义域名，再配置 DNS 并添加 CNAME 文件。&lt;/li&gt;&lt;/ol&gt;
 &lt;p&gt;为了让网站更易于维护，我选择了简洁的设计和结构，避免过多的依赖和复杂的配置。这样可以专注于内容创作，而不是技术细节。&lt;/p&gt;
 &lt;p&gt;但这也给后续的技术升级留下更多空间和发展路线。无论是叠加新技术还是组合新功能，简单的基础架构都能让我们更容易理解和控制整个系统。&lt;/p&gt;
 &lt;p&gt;在开发过程中，我也记录了一些遇到的问题和解决方案，希望对其他想在 GitHub 上搭建网站的人有所帮助。&lt;/p&gt;
 &lt;h2&gt;常见问题与处理&lt;/h2&gt;
 &lt;p&gt;遇到的问题与解决方案：&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;构建失败：重新运行文章构建脚本并查看终端报错，确认 article.js 字段与内容块格式符合约定。&lt;/li&gt;&lt;li&gt;自定义域名：检查 DNS 解析，并确保仓库中的 CNAME 与域名一致。&lt;/li&gt;&lt;li&gt;文章没有更新：确认已运行构建脚本，并将源数据和生成后的文件一并推送。&lt;/li&gt;&lt;li&gt;图片和媒体加载失败：资源放在对应文章目录中并用 ./ 相对路径引用，检查文件名大小写、路径和资源体积。&lt;/li&gt;&lt;li&gt;搜索引擎信息不完整：检查页面标题、描述、canonical、RSS 和 sitemap 是否已更新。&lt;/li&gt;&lt;li&gt;页面访问较慢：压缩图片并优先使用 WebP 等现代格式，视频使用合适的编码与尺寸。&lt;/li&gt;&lt;li&gt;版本回退困难：使用分支管理改动，并在发布前检查构建结果。&lt;/li&gt;&lt;li&gt;窄屏展示异常：使用响应式布局，并在手机尺寸下检查导航、正文和媒体。&lt;/li&gt;&lt;li&gt;需要收集反馈时：选择合适的联系或讨论入口，并说明第三方服务涉及的数据处理。&lt;/li&gt;&lt;li&gt;保障访问安全：使用 HTTPS，不要把敏感配置或密钥写入公开仓库。&lt;/li&gt;&lt;/ul&gt;
+&lt;ul&gt;&lt;li&gt;构建失败：重新运行 npm run build 并查看终端报错，确认 article.js 字段与内容块格式、页面数据文件和页面清单符合约定。&lt;/li&gt;&lt;li&gt;自定义域名：检查 DNS 解析，并确保仓库中的 CNAME 与域名一致。&lt;/li&gt;&lt;li&gt;文章或页面没有更新：确认已运行 npm run build，并将源数据和生成后的文件一并推送。&lt;/li&gt;&lt;li&gt;图片和媒体加载失败：资源放在对应文章目录中并用 ./ 相对路径引用，检查文件名大小写、路径和资源体积。&lt;/li&gt;&lt;li&gt;搜索引擎信息不完整：检查页面标题、描述、canonical、RSS 和 sitemap 是否已更新。&lt;/li&gt;&lt;li&gt;页面访问较慢：压缩图片并优先使用 WebP 等现代格式，视频使用合适的编码与尺寸。&lt;/li&gt;&lt;li&gt;版本回退困难：使用分支管理改动，并在发布前检查构建结果。&lt;/li&gt;&lt;li&gt;窄屏展示异常：使用响应式布局，并在手机尺寸下检查导航、正文和媒体。&lt;/li&gt;&lt;li&gt;需要收集反馈时：选择合适的联系或讨论入口，并说明第三方服务涉及的数据处理。&lt;/li&gt;&lt;li&gt;保障访问安全：使用 HTTPS，不要把敏感配置或密钥写入公开仓库。&lt;/li&gt;&lt;/ul&gt;
 &lt;blockquote&gt;简单的基础架构可以让我们更容易理解和控制整个系统，也为后续升级留下空间。&lt;/blockquote&gt;
 &lt;p&gt;总的来说，这个网站的建设过程让我对静态站点生成和 GitHub Pages 服务有了更深的了解。&lt;/p&gt;
 &lt;p&gt;接下来就是不断更新内容和优化用户体验，让这个网站成为一个有价值的资源。&lt;/p&gt;</content:encoded>
     </item>
     <item>
       <title>深入理解 JavaScript 事件循环</title>
-      <link>https://www.yehack.com/article.html?slug=javascript-event-loop</link>
-      <guid>https://www.yehack.com/article.html?slug=javascript-event-loop</guid>
+      <link>https://www.yehack.com/article/?slug=javascript-event-loop</link>
+      <guid>https://www.yehack.com/article/?slug=javascript-event-loop</guid>
       <pubDate>Sat, 15 Aug 2026 00:00:00 GMT</pubDate>
       <description>从宏任务到微任务，重新梳理浏览器与 Node.js 中异步代码的节奏。</description>
       <content:encoded>&lt;p&gt;理解事件循环，关键不是背诵一张队列图，而是弄清楚 JavaScript 执行栈、任务队列和宿主环境之间如何交接工作。&lt;/p&gt;
@@ -40,8 +40,8 @@
     </item>
     <item>
       <title>CSS Grid 与 Flexbox 的取舍</title>
-      <link>https://www.yehack.com/article.html?slug=css-grid-and-flexbox</link>
-      <guid>https://www.yehack.com/article.html?slug=css-grid-and-flexbox</guid>
+      <link>https://www.yehack.com/article/?slug=css-grid-and-flexbox</link>
+      <guid>https://www.yehack.com/article/?slug=css-grid-and-flexbox</guid>
       <pubDate>Wed, 22 Jul 2026 00:00:00 GMT</pubDate>
       <description>布局不是语法考试，理解空间关系之后，选择会变得很自然。</description>
       <content:encoded>&lt;p&gt;选择布局模型时，先问内容主要沿一个方向排列，还是需要同时控制行与列。这个问题往往比记住属性列表更有用。&lt;/p&gt;
@@ -51,8 +51,8 @@
     </item>
     <item>
       <title>把一个小工具做得更好用</title>
-      <link>https://www.yehack.com/article.html?slug=improving-a-small-tool</link>
-      <guid>https://www.yehack.com/article.html?slug=improving-a-small-tool</guid>
+      <link>https://www.yehack.com/article/?slug=improving-a-small-tool</link>
+      <guid>https://www.yehack.com/article/?slug=improving-a-small-tool</guid>
       <pubDate>Thu, 18 Jun 2026 00:00:00 GMT</pubDate>
       <description>从输入状态、错误反馈到退出路径，记录一次工具界面的重新设计。</description>
       <content:encoded>&lt;p&gt;工具的价值不在于按钮数量，而在于用户能不能顺利完成一件明确的事情。重新设计时，我先把任务拆成输入、处理、结果和下一步。&lt;/p&gt;
@@ -62,8 +62,8 @@
     </item>
     <item>
       <title>Docker 开发环境的轻量化实践</title>
-      <link>https://www.yehack.com/article.html?slug=lightweight-docker-environment</link>
-      <guid>https://www.yehack.com/article.html?slug=lightweight-docker-environment</guid>
+      <link>https://www.yehack.com/article/?slug=lightweight-docker-environment</link>
+      <guid>https://www.yehack.com/article/?slug=lightweight-docker-environment</guid>
       <pubDate>Sat, 09 May 2026 00:00:00 GMT</pubDate>
       <description>减少配置噪声，让本地环境更像项目的一部分，而不是额外的工作。</description>
       <content:encoded>&lt;p&gt;容器化开发环境的目标，是让团队成员用一致的方式启动项目，而不是把每个基础设施都搬进 compose 文件。&lt;/p&gt;
@@ -73,8 +73,8 @@
     </item>
     <item>
       <title>写给未来自己的代码注释</title>
-      <link>https://www.yehack.com/article.html?slug=writing-useful-code-comments</link>
-      <guid>https://www.yehack.com/article.html?slug=writing-useful-code-comments</guid>
+      <link>https://www.yehack.com/article/?slug=writing-useful-code-comments</link>
+      <guid>https://www.yehack.com/article/?slug=writing-useful-code-comments</guid>
       <pubDate>Sun, 26 Apr 2026 00:00:00 GMT</pubDate>
       <description>好的注释不解释显而易见的语法，它应该保存决策和上下文。</description>
       <content:encoded>&lt;p&gt;代码已经表达了「做了什么」，注释更适合记录「为什么这样做」。解释一行简单赋值的注释，很快就会和代码一起过时。&lt;/p&gt;
@@ -84,8 +84,8 @@
     </item>
     <item>
       <title>学习一门新语言的第一个周末</title>
-      <link>https://www.yehack.com/article.html?slug=learning-a-language-in-a-weekend</link>
-      <guid>https://www.yehack.com/article.html?slug=learning-a-language-in-a-weekend</guid>
+      <link>https://www.yehack.com/article/?slug=learning-a-language-in-a-weekend</link>
+      <guid>https://www.yehack.com/article/?slug=learning-a-language-in-a-weekend</guid>
       <pubDate>Sat, 14 Mar 2026 00:00:00 GMT</pubDate>
       <description>先做一个小而完整的东西，再去追逐所有看起来有趣的可能性。</description>
       <content:encoded>&lt;p&gt;刚接触一门新语言时，文档、教程和生态工具都显得很有吸引力。很容易把整个周末花在比较路线，却没有运行过自己的程序。&lt;/p&gt;

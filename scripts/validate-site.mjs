@@ -1,43 +1,96 @@
+// scripts/validate-site.mjs
+// 站点契约校验：
+// - 文章/工具模块与手写页面数据
+// - 生成物（articles.json / tools.json / feed.xml / sitemap.xml）一致性
+// - 页面清单、注入区域、资源版本与本地链接
+// - JS 行为约束、CSS 约束、资源清单与 package.json
+// 收集全部错误后统一输出 ERROR 行并以 exitCode=1 退出；全部通过时打印一行摘要。
+
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, dirname, extname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  ASSET_VERSION,
+  HEADER_ICON,
+  PAGES,
+  SITEMAP_ROUTES,
+  SITE_URL,
+  injectRegions
+} from './pages.mjs';
 import {
   BACKGROUND_FILES,
-  HOME_ARTICLE_COUNT,
   IMAGE_MAX_BYTES,
-  PAGE_SIZE,
-  SITE_URL,
+  articleUrl,
   latestUpdate,
   loadArticles,
-  toIndexEntry
+  loadPageData,
+  loadTools,
+  toIndexEntry,
+  toToolEntry
 } from './lib.mjs';
 
-const root = resolve(import.meta.dirname, '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
 const fail = (message) => {
   errors.push(message);
 };
 
-const PAGE_FILES = [
-  'index.html',
-  'article.html',
-  '404.html',
-  'about/index.html',
-  'articles/index.html',
-  'games/index.html',
-  'tools/index.html'
-];
-const FIXED_ROUTES = ['/', '/articles/', '/games/', '/tools/', '/about/'];
-const REQUIRED_NAV = ['home', 'articles', 'games', 'tools', 'about'];
 const ALLOWED_BREAKPOINTS = new Set([1024, 760, 480]);
-const LEGACY_ARTICLE_PATH = '/articles/[a-z0-9]+(?:-[a-z0-9]+)*/';
+const EXPECTED_HEADER_ICON = '/assets/brand/Yehack.svg';
+const LEGACY_SITE_ARTICLE_RE = /https:\/\/www\.yehack\.com\/articles\/[a-z0-9-]+\//;
+const MALFORMED_ATTR = /\b(?:class|href|src|rel|id|aria-[a-z-]+|data-[a-z-]+)\("/;
+const MARKERS = [
+  ['<!-- SITE_HEAD_START -->', '<!-- SITE_HEAD_END -->'],
+  ['<!-- SITE_HEADER_START -->', '<!-- SITE_HEADER_END -->'],
+  ['<!-- SITE_FOOTER_START -->', '<!-- SITE_FOOTER_END -->']
+];
+const REQUIRED_JS_FILES = [
+  'site.js', 'pet.js', 'utils.js', 'reader.js', 'articles.js',
+  'home.js', 'about.js', 'catalog.js', 'toolbox.js'
+];
+const KNOWN_TOOL_SLUGS = ['json-formatter', 'base64-codec', 'color-converter'];
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isNonEmptyStringArray(value) {
+  return Array.isArray(value) && value.length > 0 && value.every(isNonEmptyString);
+}
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function deepEqual(a, b) {
+  if (a === b) return true;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((item, index) => deepEqual(item, b[index]));
+  }
+  if (isPlainObject(a) && isPlainObject(b)) {
+    const aKeys = Object.keys(a).sort();
+    const bKeys = Object.keys(b).sort();
+    if (aKeys.length !== bKeys.length) return false;
+    return aKeys.every((key, index) => key === bKeys[index] && deepEqual(a[key], b[key]));
+  }
+  return false;
+}
+
+async function statSafe(absolutePath) {
+  try {
+    return await stat(absolutePath);
+  } catch {
+    return null;
+  }
+}
 
 async function isFile(absolutePath) {
-  try {
-    const info = await stat(absolutePath);
-    return info.isFile();
-  } catch {
-    return false;
-  }
+  const info = await statSafe(absolutePath);
+  return Boolean(info && info.isFile());
 }
 
 async function readText(relativePath, label = relativePath) {
@@ -49,52 +102,153 @@ async function readText(relativePath, label = relativePath) {
   }
 }
 
-function parseScripts(html) {
-  const scripts = [];
-  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    const attrs = match[1];
-    const srcMatch = attrs.match(/\bsrc="([^"]*)"/);
-    scripts.push({
-      attrs,
-      src: srcMatch ? srcMatch[1] : null,
-      isModule: /\btype="module"/.test(attrs),
-      isDefer: /\bdefer\b/.test(attrs),
-      inline: match[2]
-    });
+async function loadJsonFile(relativePath) {
+  let text;
+  try {
+    text = await readFile(resolve(root, relativePath), 'utf8');
+  } catch (error) {
+    fail(`${relativePath}: could not read file (${error.code || error.message})`);
+    return { ok: false, value: null };
   }
-  return scripts;
+  try {
+    return { ok: true, value: JSON.parse(text) };
+  } catch (error) {
+    fail(`${relativePath}: invalid JSON (${error.message})`);
+    return { ok: false, value: null };
+  }
 }
 
-function regionBetween(html, startMarker, endMarker) {
+function countOccurrences(text, needle) {
+  let count = 0;
+  let index = 0;
+  while ((index = text.indexOf(needle, index)) !== -1) {
+    count += 1;
+    index += needle.length;
+  }
+  return count;
+}
+
+function extractRegion(html, startMarker, endMarker) {
   const start = html.indexOf(startMarker);
-  if (start === -1) return { error: `missing ${startMarker}` };
-  if (html.indexOf(startMarker, start + startMarker.length) !== -1) return { error: `duplicate ${startMarker}` };
-  const end = html.indexOf(endMarker, start + startMarker.length);
-  if (end === -1) return { error: `missing ${endMarker}` };
-  if (html.indexOf(endMarker, end + endMarker.length) !== -1) return { error: `duplicate ${endMarker}` };
-  return { content: html.slice(start + startMarker.length, end) };
+  const end = html.indexOf(endMarker);
+  if (start === -1 || end === -1 || end < start + startMarker.length) return null;
+  return html.slice(start + startMarker.length, end);
 }
 
-function sameEntry(actual, expected) {
-  const actualKeys = Object.keys(actual).sort();
-  const expectedKeys = Object.keys(expected).sort();
-  if (actualKeys.length !== expectedKeys.length) return false;
-  if (actualKeys.some((key, index) => key !== expectedKeys[index])) return false;
-  return actualKeys.every((key) => JSON.stringify(actual[key]) === JSON.stringify(expected[key]));
+function toPosixRelative(absolutePath) {
+  const rel = absolutePath.slice(root.length + 1);
+  return rel.split(sep).join('/');
 }
 
 async function findHtmlFiles(directory) {
   const found = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const path = resolve(directory, entry.name);
-    if (entry.isDirectory()) found.push(...await findHtmlFiles(path));
-    else if (entry.isFile() && entry.name.endsWith('.html')) found.push(path);
+    const absolutePath = resolve(directory, entry.name);
+    if (entry.isDirectory()) found.push(...await findHtmlFiles(absolutePath));
+    else if (entry.isFile() && entry.name.endsWith('.html')) found.push(absolutePath);
   }
   return found;
 }
 
+function resolveRootReference(raw, { directoryIndex = true } = {}) {
+  const withoutQuery = raw.split(/[?#]/, 1)[0];
+  if (!withoutQuery) return { error: `empty path in ${raw}` };
+  let decoded;
+  try {
+    decoded = decodeURIComponent(withoutQuery);
+  } catch {
+    return { error: `invalid URL encoding in ${raw}` };
+  }
+  let relativePath = decoded.slice(1);
+  if (directoryIndex) {
+    if (relativePath === '') relativePath = 'index.html';
+    else if (relativePath.endsWith('/')) relativePath += 'index.html';
+  }
+  const target = resolve(root, relativePath);
+  if (target !== root && !target.startsWith(`${root}${sep}`)) {
+    return { error: `path escapes the site root: ${raw}` };
+  }
+  return { target };
+}
+
+async function checkRootRelativeReference(file, raw) {
+  const result = resolveRootReference(raw);
+  if (result.error) {
+    fail(`${file}: invalid local reference ${raw} (${result.error})`);
+    return;
+  }
+  if (!(await isFile(result.target))) {
+    fail(`${file}: references missing local file ${raw}`);
+  }
+}
+
+async function checkVersionedAsset(file, kind, value) {
+  const [pathname, rest = ''] = value.split('?');
+  const query = rest.split('#')[0];
+  const version = new URLSearchParams(query).get('v');
+  if (version !== ASSET_VERSION) {
+    const detail = version === null ? 'missing ?v=' : `found ?v=${version}`;
+    fail(`${file}: ${kind} ${value} must use ?v=${ASSET_VERSION} (${detail})`);
+  }
+  const pathResult = resolveRootReference(pathname, { directoryIndex: false });
+  if (pathResult.error) {
+    fail(`${file}: ${kind} ${value} has an invalid path (${pathResult.error})`);
+    return;
+  }
+  if (!(await isFile(pathResult.target))) {
+    fail(`${file}: ${kind} references missing file ${pathname}`);
+  }
+}
+
+function validateIntro(intro, label) {
+  if (!isPlainObject(intro)) {
+    fail(`${label}: intro must be an object`);
+    return;
+  }
+  if (!isNonEmptyString(intro.eyebrow)) fail(`${label}: intro.eyebrow must be a non-empty string`);
+  if (!isNonEmptyStringArray(intro.titleLines)) {
+    fail(`${label}: intro.titleLines must be a non-empty array of non-empty strings`);
+  }
+  if (typeof intro.intro !== 'string') fail(`${label}: intro.intro must be a string`);
+}
+
+function validateLink(link, label) {
+  if (!isPlainObject(link)) {
+    fail(`${label}: must be an object with label and href`);
+    return;
+  }
+  if (!isNonEmptyString(link.label)) fail(`${label}.label must be a non-empty string`);
+  if (!isNonEmptyString(link.href)) fail(`${label}.href must be a non-empty string`);
+}
+
+function requireNonEmptyString(data, field, label) {
+  if (!isNonEmptyString(data[field])) fail(`${label}: ${field} must be a non-empty string`);
+}
+
+function requireNeedles(file, html, needles) {
+  for (const needle of needles) {
+    if (!html.includes(needle)) fail(`${file}: missing required ${needle}`);
+  }
+}
+
+function forbidNeedles(file, html, needles) {
+  for (const needle of needles) {
+    if (html.includes(needle)) fail(`${file}: must not contain ${needle}`);
+  }
+}
+
+const pageDataCache = new Map();
+async function getPageData(relativePath) {
+  if (!pageDataCache.has(relativePath)) {
+    const result = await loadPageData(root, relativePath);
+    if (result.error) fail(result.error);
+    pageDataCache.set(relativePath, result.data);
+  }
+  return pageDataCache.get(relativePath);
+}
+
 // ---------------------------------------------------------------------------
-// A. Article modules
+// A. Article modules & article page data
 // ---------------------------------------------------------------------------
 const { articles, errors: articleErrors } = await loadArticles(root);
 for (const message of articleErrors) fail(message);
@@ -102,13 +256,13 @@ for (const message of articleErrors) fail(message);
 try {
   const articleHtmlFiles = await findHtmlFiles(resolve(root, 'articles'));
   for (const absolutePath of articleHtmlFiles) {
-    const relative = absolutePath.slice(root.length + 1).split(sep).join('/');
-    if (relative !== 'articles/index.html') {
-      fail(`${relative}: unexpected HTML file under articles/ (articles are rendered by /article.html?slug=<slug>)`);
+    const relativePath = toPosixRelative(absolutePath);
+    if (relativePath !== 'articles/index.html') {
+      fail(`${relativePath}: unexpected HTML file under articles/ (articles are rendered by /article/?slug=<slug>)`);
     }
   }
 } catch (error) {
-  fail(`articles/: could not scan for legacy HTML files (${error.code || error.message})`);
+  fail(`articles/: could not scan for HTML files (${error.code || error.message})`);
 }
 
 for (const article of articles) {
@@ -137,48 +291,225 @@ for (const article of articles) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// B. Generated artifact consistency
-// ---------------------------------------------------------------------------
-let indexData = null;
-try {
-  indexData = JSON.parse(await readFile(resolve(root, 'data/articles-index.json'), 'utf8'));
-} catch (error) {
-  fail(`data/articles-index.json: could not parse (${error.message})`);
+{
+  const label = 'articles/data/page.js';
+  const articlesPageData = await getPageData(label);
+  if (articlesPageData) {
+    validateIntro(articlesPageData.intro, label);
+    requireNonEmptyString(articlesPageData, 'searchPlaceholder', label);
+  }
 }
 
-if (indexData !== null) {
+// ---------------------------------------------------------------------------
+// B. Tool modules & tools page data
+// ---------------------------------------------------------------------------
+const { tools, errors: toolErrors } = await loadTools(root);
+for (const message of toolErrors) fail(message);
+if (tools.length === 0) fail('tools/: no valid tool modules found (expected at least one)');
+
+const expectedToolEntries = tools.map(toToolEntry);
+const toolsJsonResult = await loadJsonFile('tools/data/tools.json');
+if (toolsJsonResult.ok) {
+  const toolsJson = toolsJsonResult.value;
+  if (!isPlainObject(toolsJson) || !Array.isArray(toolsJson.tools)) {
+    fail('tools/data/tools.json: must contain a tools array');
+  } else {
+    if (toolsJson.tools.length !== expectedToolEntries.length) {
+      fail(`tools/data/tools.json: has ${toolsJson.tools.length} entries but ${expectedToolEntries.length} tools were found; run npm run build`);
+    }
+    expectedToolEntries.forEach((expected, index) => {
+      const actual = toolsJson.tools[index];
+      if (!deepEqual(actual, expected)) {
+        fail(`tools/data/tools.json: entry #${index} (${expected.slug}) is stale or malformed (metadata must match toToolEntry without mount/order); run npm run build`);
+      }
+    });
+  }
+}
+
+try {
+  const toolEntries = await readdir(resolve(root, 'tools'), { withFileTypes: true });
+  for (const entry of toolEntries) {
+    if (!entry.isDirectory() || entry.name === 'data') continue;
+    const relativePath = `tools/${entry.name}/tool.js`;
+    let source;
+    try {
+      source = await readFile(resolve(root, relativePath), 'utf8');
+    } catch {
+      continue; // loadTools 已经报告缺失的 tool.js
+    }
+    if (source.includes('innerHTML')) fail(`${relativePath}: must not use innerHTML`);
+  }
+} catch (error) {
+  fail(`tools/: could not scan tool modules (${error.code || error.message})`);
+}
+
+{
+  const label = 'tools/data/page.js';
+  const toolsPageData = await getPageData(label);
+  if (toolsPageData) {
+    validateIntro(toolsPageData.intro, label);
+    for (const field of ['searchPlaceholder', 'filterAllLabel', 'loadingText', 'workspaceLoadingText']) {
+      requireNonEmptyString(toolsPageData, field, label);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// C. Page data & legacy path removal
+// ---------------------------------------------------------------------------
+for (const [relativePath, reason] of [
+  ['data', 'legacy root data/ directory must not exist'],
+  ['article.html', 'legacy /article.html must not exist'],
+  ['scripts/build-articles.mjs', 'legacy scripts/build-articles.mjs must not exist']
+]) {
+  const info = await statSafe(resolve(root, relativePath));
+  if (info) fail(`${relativePath}: ${reason}`);
+}
+
+{
+  const label = 'about/data/page.js';
+  const aboutPageData = await getPageData(label);
+  if (aboutPageData) {
+    validateIntro(aboutPageData.intro, label);
+
+    const copy = aboutPageData.copy;
+    if (!isPlainObject(copy)) {
+      fail(`${label}: copy must be an object`);
+    } else {
+      if (!isNonEmptyString(copy.eyebrow)) fail(`${label}: copy.eyebrow must be a non-empty string`);
+      if (!isNonEmptyStringArray(copy.titleLines)) {
+        fail(`${label}: copy.titleLines must be a non-empty array of non-empty strings`);
+      }
+      if (!isNonEmptyStringArray(copy.paragraphs)) {
+        fail(`${label}: copy.paragraphs must be a non-empty array of non-empty strings`);
+      }
+      validateLink(copy.action, `${label}: copy.action`);
+    }
+
+    const aside = aboutPageData.aside;
+    if (!isPlainObject(aside)) {
+      fail(`${label}: aside must be an object`);
+    } else {
+      const image = aside.image;
+      if (!isPlainObject(image)) {
+        fail(`${label}: aside.image must be an object`);
+      } else {
+        if (!isNonEmptyString(image.src)) fail(`${label}: aside.image.src must be a non-empty string`);
+        if (typeof image.alt !== 'string') fail(`${label}: aside.image.alt must be a string`);
+        if (typeof image.width !== 'number' || !Number.isFinite(image.width) || image.width <= 0) {
+          fail(`${label}: aside.image.width must be a positive number`);
+        }
+        if (typeof image.height !== 'number' || !Number.isFinite(image.height) || image.height <= 0) {
+          fail(`${label}: aside.image.height must be a positive number`);
+        }
+        if (isNonEmptyString(image.src) && image.src.startsWith('/') && !image.src.startsWith('//')) {
+          const imageResult = resolveRootReference(image.src, { directoryIndex: false });
+          if (imageResult.error) {
+            fail(`${label}: aside.image.src is invalid (${imageResult.error})`);
+          } else {
+            const info = await statSafe(imageResult.target);
+            if (!info || !info.isFile() || info.size === 0) {
+              fail(`${label}: aside.image.src must resolve to an existing non-empty file (${image.src})`);
+            }
+          }
+        }
+      }
+      if (!isNonEmptyString(aside.eyebrow)) fail(`${label}: aside.eyebrow must be a non-empty string`);
+      if (!isNonEmptyStringArray(aside.items)) {
+        fail(`${label}: aside.items must be a non-empty array of non-empty strings`);
+      }
+      validateLink(aside.link, `${label}: aside.link`);
+    }
+
+    const contact = aboutPageData.contact;
+    if (!isPlainObject(contact)) {
+      fail(`${label}: contact must be an object`);
+    } else {
+      for (const field of ['eyebrow', 'title', 'text']) {
+        if (!isNonEmptyString(contact[field])) fail(`${label}: contact.${field} must be a non-empty string`);
+      }
+      validateLink(contact.link, `${label}: contact.link`);
+    }
+  }
+}
+
+{
+  const label = 'games/data/page.js';
+  const gamesPageData = await getPageData(label);
+  if (gamesPageData) {
+    validateIntro(gamesPageData.intro, label);
+    for (const field of ['searchPlaceholder', 'filterAllLabel', 'loadingText']) {
+      requireNonEmptyString(gamesPageData, field, label);
+    }
+    const note = gamesPageData.note;
+    if (!isPlainObject(note)) {
+      fail(`${label}: note must be an object`);
+    } else {
+      if (!isNonEmptyString(note.symbol)) fail(`${label}: note.symbol must be a non-empty string`);
+      if (!isNonEmptyString(note.text)) fail(`${label}: note.text must be a non-empty string`);
+      validateLink(note.link, `${label}: note.link`);
+    }
+  }
+}
+
+const gamesJsonResult = await loadJsonFile('games/data/games.json');
+if (gamesJsonResult.ok) {
+  const gamesJson = gamesJsonResult.value;
+  if (!Array.isArray(gamesJson) || gamesJson.length === 0) {
+    fail('games/data/games.json: must be a non-empty JSON array');
+  } else {
+    gamesJson.forEach((game, index) => {
+      const where = `games/data/games.json: entry #${index}`;
+      if (!isPlainObject(game)) {
+        fail(`${where} must be an object`);
+        return;
+      }
+      for (const field of ['title', 'platform', 'description', 'url']) {
+        if (!isNonEmptyString(game[field])) fail(`${where}: ${field} must be a non-empty string`);
+      }
+      if (!isNonEmptyStringArray(game.tags)) {
+        fail(`${where}: tags must be a non-empty array of non-empty strings`);
+      }
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// D. Generated artifact consistency
+// ---------------------------------------------------------------------------
+const articlesJsonResult = await loadJsonFile('articles/data/articles.json');
+if (articlesJsonResult.ok) {
+  const indexData = articlesJsonResult.value;
   const expectedEntries = articles.map(toIndexEntry);
   const expectedUpdatedAt = latestUpdate(articles);
-  if (!indexData || typeof indexData !== 'object' || !Array.isArray(indexData.articles)) {
-    fail('data/articles-index.json: must contain an articles array');
+  if (!isPlainObject(indexData) || !Array.isArray(indexData.articles)) {
+    fail('articles/data/articles.json: must contain a string updatedAt and an articles array');
   } else {
     if (typeof indexData.updatedAt !== 'string' || indexData.updatedAt !== expectedUpdatedAt) {
-      fail(`data/articles-index.json: updatedAt is stale (expected "${expectedUpdatedAt}"); run npm run build`);
+      fail(`articles/data/articles.json: updatedAt is stale (expected "${expectedUpdatedAt}"); run npm run build`);
     }
     if (indexData.articles.length !== expectedEntries.length) {
-      fail(`data/articles-index.json: has ${indexData.articles.length} entries but ${expectedEntries.length} articles were found`);
+      fail(`articles/data/articles.json: has ${indexData.articles.length} entries but ${expectedEntries.length} articles were found; run npm run build`);
     }
     indexData.articles.forEach((entry, index) => {
-      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-        fail(`data/articles-index.json: entry #${index} must be an object`);
+      if (!isPlainObject(entry)) {
+        fail(`articles/data/articles.json: entry #${index} must be an object`);
         return;
       }
       if ('content' in entry) {
-        fail(`data/articles-index.json: entry ${entry.slug || `#${index}`} must not include content`);
+        fail(`articles/data/articles.json: entry ${entry.slug || `#${index}`} must not include content`);
       }
     });
     expectedEntries.forEach((expected, index) => {
       const actual = indexData.articles[index];
-      if (!actual || typeof actual !== 'object' || Array.isArray(actual)) return;
-      if (!sameEntry(actual, expected)) {
-        fail(`data/articles-index.json: entry for ${expected.slug} is stale or malformed; run npm run build`);
+      if (isPlainObject(actual) && !deepEqual(actual, expected)) {
+        fail(`articles/data/articles.json: entry for ${expected.slug} is stale or malformed; run npm run build`);
       }
     });
+    const knownSlugs = new Set(expectedEntries.map((entry) => entry.slug));
     for (const entry of indexData.articles) {
-      if (!entry || typeof entry !== 'object' || typeof entry.slug !== 'string') continue;
-      if (!expectedEntries.some((expected) => expected.slug === entry.slug)) {
-        fail(`data/articles-index.json: contains stale entry ${entry.slug}; run npm run build`);
+      if (isPlainObject(entry) && typeof entry.slug === 'string' && !knownSlugs.has(entry.slug)) {
+        fail(`articles/data/articles.json: contains slug not found in source (${entry.slug}); run npm run build`);
       }
     }
   }
@@ -186,120 +517,107 @@ if (indexData !== null) {
 
 const feedXml = await readText('feed.xml');
 if (feedXml !== null) {
-  for (const article of articles) {
-    const url = `${SITE_URL}/article.html?slug=${encodeURIComponent(article.slug)}`;
-    if (!feedXml.includes(`<guid>${url}</guid>`)) fail(`feed.xml: missing <guid>${url}</guid>`);
-    if (!feedXml.includes(`<link>${url}</link>`)) fail(`feed.xml: missing <link>${url}</link>`);
-  }
-  if (new RegExp(`<(?:link|guid)>https://www\\.yehack\\.com${LEGACY_ARTICLE_PATH}</(?:link|guid)>`).test(feedXml)) {
-    fail('feed.xml: contains legacy https://www.yehack.com/articles/<slug>/ links');
-  }
   const itemCount = (feedXml.match(/<item>/g) || []).length;
   if (itemCount !== articles.length) {
     fail(`feed.xml: expected ${articles.length} <item> entries, found ${itemCount}; run npm run build`);
+  }
+  for (const article of articles) {
+    const url = articleUrl(article.slug);
+    if (!feedXml.includes(`<guid>${url}</guid>`)) fail(`feed.xml: missing <guid>${url}</guid>`);
+    if (!feedXml.includes(`<link>${url}</link>`)) fail(`feed.xml: missing <link>${url}</link>`);
+  }
+  if (feedXml.includes(`${SITE_URL}/article.html`)) {
+    fail('feed.xml: contains legacy https://www.yehack.com/article.html URLs; run npm run build');
+  }
+  if (LEGACY_SITE_ARTICLE_RE.test(feedXml)) {
+    fail('feed.xml: contains legacy https://www.yehack.com/articles/<slug>/ URLs; run npm run build');
   }
 }
 
 const sitemapXml = await readText('sitemap.xml');
 if (sitemapXml !== null) {
-  for (const route of FIXED_ROUTES) {
-    const loc = `<loc>${SITE_URL}${route}</loc>`;
-    if (!sitemapXml.includes(loc)) fail(`sitemap.xml: missing fixed route ${loc}`);
+  const locs = [...sitemapXml.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map((match) => match[1].trim());
+  const requiredLocs = [
+    ...SITEMAP_ROUTES.map((route) => `${SITE_URL}${route}`),
+    ...articles.map((article) => articleUrl(article.slug))
+  ];
+  for (const loc of requiredLocs) {
+    if (!locs.includes(loc)) fail(`sitemap.xml: missing <loc>${loc}</loc>`);
   }
-  for (const article of articles) {
-    const url = `${SITE_URL}/article.html?slug=${encodeURIComponent(article.slug)}`;
-    if (!sitemapXml.includes(`<loc>${url}</loc>`)) fail(`sitemap.xml: missing article URL <loc>${url}</loc>`);
+  if (locs.length !== SITEMAP_ROUTES.length + articles.length) {
+    fail(`sitemap.xml: expected ${SITEMAP_ROUTES.length + articles.length} <loc> entries, found ${locs.length}; run npm run build`);
   }
-  if (new RegExp(`<loc>https://www\\.yehack\\.com${LEGACY_ARTICLE_PATH}</loc>`).test(sitemapXml)) {
-    fail('sitemap.xml: contains legacy https://www.yehack.com/articles/<slug>/ URLs');
-  }
-  const locCount = (sitemapXml.match(/<loc>/g) || []).length;
-  if (locCount !== FIXED_ROUTES.length + articles.length) {
-    fail(`sitemap.xml: expected ${FIXED_ROUTES.length + articles.length} <loc> entries, found ${locCount}; run npm run build`);
+  for (const loc of locs) {
+    if (loc.includes('/article.html')) fail(`sitemap.xml: contains legacy article.html URL ${loc}`);
+    if (LEGACY_SITE_ARTICLE_RE.test(loc)) fail(`sitemap.xml: contains legacy article URL ${loc}`);
   }
 }
 
 // ---------------------------------------------------------------------------
-// C. HTML pages
+// E. Pages & manifest consistency
 // ---------------------------------------------------------------------------
-const pages = new Map();
-for (const file of PAGE_FILES) {
+const pageHtml = new Map();
+for (const page of PAGES) {
   try {
-    pages.set(file, await readFile(resolve(root, file), 'utf8'));
+    pageHtml.set(page.file, await readFile(resolve(root, page.file), 'utf8'));
   } catch {
-    fail(`${file}: missing HTML page`);
+    fail(`${page.file}: missing HTML page`);
   }
 }
 
-const headerReference = { file: '', block: '' };
-const footerReference = { file: '', block: '' };
-const MALFORMED_ATTR = /\b(?:class|href|src|rel|id|aria-[a-z-]+|data-[a-z-]+)\("/;
+if (HEADER_ICON !== EXPECTED_HEADER_ICON) {
+  fail(`scripts/pages.mjs: HEADER_ICON must be "${EXPECTED_HEADER_ICON}" (got ${JSON.stringify(HEADER_ICON)})`);
+}
 
-for (const [file, html] of pages) {
-  // Attribute syntax damage
+for (const page of PAGES) {
+  const html = pageHtml.get(page.file);
+  if (html === undefined) continue;
+  const file = page.file;
+
   const malformed = html.match(MALFORMED_ATTR);
   if (malformed) fail(`${file}: malformed attribute syntax "${malformed[0]}"`);
 
-  // Required elements
-  const requiredChecks = [
-    ['class="site-header"', html.includes('class="site-header"')],
-    ['class="site-footer"', html.includes('class="site-footer')],
-    ['class="ambient-background"', html.includes('class="ambient-background"')],
-    ['data-pixel-pet', html.includes('data-pixel-pet')],
-    ['/assets/pet/pixel-pet.gif', html.includes('/assets/pet/pixel-pet.gif')],
-    ['name="theme-color"', html.includes('name="theme-color"')],
-    ['RSS alternate link (Yehack 文章 RSS)', /rel="alternate"[^>]*Yehack 文章 RSS/.test(html)],
-    ['icon link to /assets/brand/yehack.png', /rel="icon"[^>]*href="\/assets\/brand\/yehack\.png"/.test(html)],
-    ['inline script reading yehack:bg', html.includes('yehack:bg')],
-    ["inline script adding the 'js' class", /className\s*\+=\s*' js'/.test(html)]
-  ];
-  for (const [label, passed] of requiredChecks) {
-    if (!passed) fail(`${file}: missing required element/script (${label})`);
-  }
-
-  // article.html renders per-article canonical links at runtime via js/reader.js; 404.html never canonicalises.
-  if (!['404.html', 'article.html'].includes(file) && !/<link[^>]*rel="canonical"[^>]*href="https:\/\/www\.yehack\.com\//.test(html)) {
-    fail(`${file}: missing external canonical link under https://www.yehack.com/`);
-  }
-
-  // Header / footer verbatim consistency + nav values
-  const headerMatch = html.match(/<header class="site-header"[\s\S]*?<\/header>/);
-  if (!headerMatch) {
-    fail(`${file}: missing <header class="site-header"> block`);
-  } else {
-    const block = headerMatch[0].trim();
-    if (!headerReference.file) {
-      headerReference.file = file;
-      headerReference.block = block;
-    } else if (block !== headerReference.block) {
-      fail(`${file}: site header differs from ${headerReference.file}`);
+  // Injection markers exist exactly once each
+  let markersOk = true;
+  for (const [startMarker, endMarker] of MARKERS) {
+    const startCount = countOccurrences(html, startMarker);
+    const endCount = countOccurrences(html, endMarker);
+    if (startCount !== 1) {
+      fail(`${file}: marker ${startMarker} must appear exactly once (found ${startCount})`);
+      markersOk = false;
+    }
+    if (endCount !== 1) {
+      fail(`${file}: marker ${endMarker} must appear exactly once (found ${endCount})`);
+      markersOk = false;
     }
   }
-  const footerMatch = html.match(/<footer\b[\s\S]*?<\/footer>/);
-  if (!footerMatch) {
-    fail(`${file}: missing <footer> block`);
-  } else {
-    const block = footerMatch[0].trim();
-    if (!footerReference.file) {
-      footerReference.file = file;
-      footerReference.block = block;
-    } else if (block !== footerReference.block) {
-      fail(`${file}: site footer differs from ${footerReference.file}`);
+
+  // Anti-drift: current file must be the fixed point of injectRegions(fileText, page)
+  if (markersOk) {
+    try {
+      const injected = injectRegions(html, page);
+      if (injected !== html) {
+        fail(`${file}: injection regions are out of sync with scripts/pages.mjs (or the page was not built); run npm run build`);
+      }
+    } catch (error) {
+      fail(`${file}: injectRegions failed (${error.message})`);
     }
   }
-  const navSource = headerMatch ? headerMatch[0] : html;
-  const navValues = [...navSource.matchAll(/data-nav="([^"]+)"/g)].map((match) => match[1]);
-  if (navValues.length !== REQUIRED_NAV.length) {
-    fail(`${file}: expected ${REQUIRED_NAV.length} data-nav links, found ${navValues.length}`);
-  }
-  for (const nav of REQUIRED_NAV) {
-    if (!navValues.includes(nav)) fail(`${file}: navigation is missing data-nav="${nav}"`);
-  }
-  for (const nav of new Set(navValues)) {
-    if (!REQUIRED_NAV.includes(nav)) fail(`${file}: unexpected navigation value data-nav="${nav}"`);
+
+  // <body ... data-page="...">
+  const bodyMatch = html.match(/<body\b[^>]*>/i);
+  if (!bodyMatch) {
+    fail(`${file}: missing <body> element`);
+  } else {
+    const dataPageMatch = bodyMatch[0].match(/\bdata-page="([^"]*)"/);
+    if (!dataPageMatch) {
+      fail(`${file}: <body> is missing data-page="${page.dataPage}"`);
+    } else if (dataPageMatch[1] !== page.dataPage) {
+      fail(`${file}: <body data-page> is "${dataPageMatch[1]}", expected "${page.dataPage}"`);
+    }
   }
 
-  // Versioned local CSS/JS references and file existence
+  // Local stylesheets & scripts must carry the exact ?v=ASSET_VERSION and exist
   for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
     const tag = match[0];
     if (!/\brel="stylesheet"/.test(tag)) continue;
@@ -310,251 +628,255 @@ for (const [file, html] of pages) {
     }
     const href = hrefMatch[1];
     if (!href.startsWith('/') || href.startsWith('//')) continue;
-    const [pathname, query = ''] = href.split('?');
-    const version = new URLSearchParams(query.split('#')[0]).get('v');
-    if (!version) fail(`${file}: stylesheet ${href} must include a ?v= version parameter`);
-    if (!(await isFile(resolve(root, `.${pathname}`)))) {
-      fail(`${file}: stylesheet references missing file ${pathname}`);
-    }
+    await checkVersionedAsset(file, 'stylesheet', href);
   }
   for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi)) {
     const src = match[1];
     if (!src.startsWith('/') || src.startsWith('//')) continue;
-    const [pathname, query = ''] = src.split('?');
-    const version = new URLSearchParams(query.split('#')[0]).get('v');
-    if (!version) fail(`${file}: script ${src} must include a ?v= version parameter`);
-    if (!(await isFile(resolve(root, `.${pathname}`)))) {
-      fail(`${file}: script references missing file ${pathname}`);
-    }
+    await checkVersionedAsset(file, 'script', src);
   }
 
   // Every root-relative href/src must resolve to an existing file
   for (const match of html.matchAll(/\b(?:href|src)="([^"]*)"/gi)) {
     const raw = match[1];
     if (!raw.startsWith('/') || raw.startsWith('//')) continue;
-    const withoutQuery = raw.split(/[?#]/, 1)[0];
-    if (!withoutQuery) continue;
-    let decoded;
-    try {
-      decoded = decodeURIComponent(withoutQuery);
-    } catch {
-      fail(`${file}: invalid URL encoding in ${raw}`);
-      continue;
+    await checkRootRelativeReference(file, raw);
+  }
+
+  // Generated <head> assertions
+  const headRegion = extractRegion(html, MARKERS[0][0], MARKERS[0][1]);
+  if (headRegion !== null) {
+    if (!headRegion.includes('type="image/svg+xml"') || !headRegion.includes(`href="${EXPECTED_HEADER_ICON}"`)) {
+      fail(`${file}: generated head must contain <link rel="icon" type="image/svg+xml" href="${EXPECTED_HEADER_ICON}">`);
     }
-    let relative = decoded.slice(1);
-    if (relative === '') relative = 'index.html';
-    else if (relative.endsWith('/')) relative += 'index.html';
-    const target = resolve(root, relative);
-    if (target !== root && !target.startsWith(`${root}${sep}`)) {
-      fail(`${file}: local link escapes the site root: ${raw}`);
-      continue;
-    }
-    if (!(await isFile(target))) {
-      fail(`${file}: references missing local file ${raw}`);
+    if (page.robots === 'noindex' && !headRegion.includes('<meta name="robots" content="noindex">')) {
+      fail(`${file}: generated head must contain <meta name="robots" content="noindex">`);
     }
   }
 
-  // Script loading rules
-  const scripts = parseScripts(html);
-  const localScripts = scripts.filter((script) => script.src && script.src.startsWith('/') && !script.src.startsWith('//'));
-  const siteScript = localScripts.find((script) => /^\/js\/site\.js\?v=/.test(script.src));
-  if (!siteScript) {
-    fail(`${file}: missing classic deferred /js/site.js?v= script`);
-  } else {
-    if (siteScript.isModule) fail(`${file}: /js/site.js must not be type="module"`);
-    if (!siteScript.isDefer) fail(`${file}: /js/site.js must be loaded with defer`);
+  // Canonical appears only when page.canonical is true and equals SITE_URL + page.route
+  const canonicalTags = [...html.matchAll(/<link\b[^>]*\brel="canonical"[^>]*>/gi)].map((match) => match[0]);
+  if (page.canonical) {
+    const expectedCanonical = `${SITE_URL}${page.route}`;
+    if (canonicalTags.length !== 1) {
+      fail(`${file}: expected exactly one canonical <link> (found ${canonicalTags.length})`);
+    } else {
+      const hrefMatch = canonicalTags[0].match(/\bhref="([^"]*)"/);
+      if (!hrefMatch || hrefMatch[1] !== expectedCanonical) {
+        fail(`${file}: canonical href must be ${expectedCanonical}`);
+      }
+    }
+  } else if (canonicalTags.length > 0) {
+    fail(`${file}: must not define a canonical <link> (page.canonical is false)`);
   }
 
+  // Page-specific structure assertions
   switch (file) {
-    case 'index.html': {
-      if (html.includes('home.js')) fail('index.html: must not reference removed home.js');
-      if (html.includes('type="module"') || scripts.some((script) => script.isModule)) {
-        fail('index.html: must not load any module script');
-      }
-      for (const script of localScripts) {
-        if (!/^\/js\/site\.js\?v=/.test(script.src)) fail(`index.html: unexpected page script ${script.src}`);
-      }
+    case 'index.html':
+      requireNeedles(file, html, [
+        'data-home-articles',
+        'data-source="/articles/data/articles.json"',
+        '/js/home.js?v=',
+        '<noscript'
+      ]);
+      forbidNeedles(file, html, ['HOME_ARTICLES_START', 'class="home-article"']);
       break;
-    }
-    case 'article.html': {
-      if (!html.includes('class="reader-page"')) fail('article.html: missing class="reader-page"');
-      if (!html.includes('data-reader-root')) fail('article.html: missing data-reader-root');
-      if (!html.includes('reading-progress') || !html.includes('data-progress')) {
-        fail('article.html: missing reading progress element (reading-progress / data-progress)');
-      }
-      if (!scripts.some((script) => script.isModule && /^\/js\/reader\.js\?v=/.test(script.src || ''))) {
-        fail('article.html: missing <script type="module" src="/js/reader.js?v=...">');
-      }
+    case 'articles/index.html':
+      requireNeedles(file, html, [
+        'data-article-list',
+        'data-source="/articles/data/articles.json"',
+        'data-page-content="/articles/data/page.js"',
+        '/js/articles.js?v=',
+        '<noscript'
+      ]);
+      forbidNeedles(file, html, ['ARTICLE_CARDS_START', 'class="article-card"']);
       break;
-    }
-    case 'articles/index.html': {
-      if (!scripts.some((script) => script.isModule && /^\/js\/articles\.js\?v=/.test(script.src || ''))) {
-        fail('articles/index.html: missing <script type="module" src="/js/articles.js?v=...">');
-      }
-      // NOTE: this page intentionally loads /css/articles.css (archive grid/card styles);
-      // it must not load the other page stylesheets instead.
-      if (html.includes('home.css') || /\/css\/article\.css/.test(html)) {
-        fail('articles/index.html: must not load home.css or article.css');
-      }
+    case 'article/index.html':
+      requireNeedles(file, html, [
+        'reader-page',
+        'data-reader-root',
+        'reading-progress',
+        'data-progress',
+        '/js/reader.js?v=',
+        '<noscript'
+      ]);
       break;
-    }
-    case 'games/index.html': {
-      if (!scripts.some((script) => script.isModule && /^\/js\/catalog\.js\?v=/.test(script.src || ''))) {
-        fail('games/index.html: missing <script type="module" src="/js/catalog.js?v=...">');
-      }
-      if (html.includes('articles.css')) fail('games/index.html: must not load articles.css');
-      break;
-    }
-    case 'tools/index.html': {
-      if (!scripts.some((script) => script.isModule && /^\/js\/catalog\.js\?v=/.test(script.src || ''))) {
-        fail('tools/index.html: missing <script type="module" src="/js/catalog.js?v=...">');
-      }
-      if (!scripts.some((script) => script.isModule && /^\/js\/toolbox\.js\?v=/.test(script.src || ''))) {
-        fail('tools/index.html: missing <script type="module" src="/js/toolbox.js?v=...">');
-      }
-      if (html.includes('articles.css')) fail('tools/index.html: must not load articles.css');
-      break;
-    }
     case 'about/index.html':
-    case '404.html': {
-      if (localScripts.length !== 1 || !/^\/js\/site\.js\?v=/.test(localScripts[0].src)) {
-        fail(`${file}: must load only the shared /js/site.js script`);
-      }
-      if (scripts.some((script) => script.isModule)) fail(`${file}: must not load module scripts`);
+      requireNeedles(file, html, [
+        'data-page-content="/about/data/page.js"',
+        '/js/about.js?v=',
+        '<noscript'
+      ]);
       break;
-    }
+    case 'games/index.html':
+      requireNeedles(file, html, [
+        'data-catalog="games"',
+        'data-source="/games/data/games.json"',
+        'data-page-content="/games/data/page.js"',
+        '/js/catalog.js?v=',
+        '<noscript'
+      ]);
+      break;
+    case 'tools/index.html':
+      requireNeedles(file, html, [
+        'data-catalog="tools"',
+        'data-source="/tools/data/tools.json"',
+        'data-page-content="/tools/data/page.js"',
+        'data-tool-workspace',
+        '/js/catalog.js?v=',
+        '/js/toolbox.js?v=',
+        '<noscript'
+      ]);
+      break;
+    case '404.html':
+      requireNeedles(file, html, [
+        '/article.html',
+        '/article/?slug=',
+        '/articles/',
+        'encodeURIComponent'
+      ]);
+      break;
     default:
       break;
   }
 }
 
-// Injection regions
-const homeHtml = pages.get('index.html');
-if (homeHtml) {
-  const region = regionBetween(homeHtml, '<!-- HOME_ARTICLES_START -->', '<!-- HOME_ARTICLES_END -->');
-  if (region.error) {
-    fail(`index.html: ${region.error}`);
-  } else if (!region.content.trim()) {
-    fail('index.html: injected home article region is empty; run npm run build');
-  } else {
-    const expected = Math.min(HOME_ARTICLE_COUNT, articles.length);
-    const actual = (region.content.match(/class="home-article"/g) || []).length;
-    if (actual !== expected) {
-      fail(`index.html: expected ${expected} injected .home-article cards, found ${actual}; run npm run build`);
-    }
-    for (const article of articles.slice(0, HOME_ARTICLE_COUNT)) {
-      const href = `/article.html?slug=${encodeURIComponent(article.slug)}`;
-      if (!region.content.includes(`href="${href}"`)) {
-        fail(`index.html: injected home cards are missing link to ${article.slug}; run npm run build`);
-      }
-    }
-  }
-}
-
-const archiveHtml = pages.get('articles/index.html');
-if (archiveHtml) {
-  const region = regionBetween(archiveHtml, '<!-- ARTICLE_CARDS_START -->', '<!-- ARTICLE_CARDS_END -->');
-  if (region.error) {
-    fail(`articles/index.html: ${region.error}`);
-  } else if (!region.content.trim()) {
-    fail('articles/index.html: injected archive card region is empty; run npm run build');
-  } else {
-    const expected = Math.min(PAGE_SIZE, articles.length);
-    const actual = (region.content.match(/<article class="article-card"/g) || []).length;
-    if (actual !== expected) {
-      fail(`articles/index.html: expected ${expected} injected <article class="article-card"> cards, found ${actual}; run npm run build`);
-    }
-    for (const article of articles.slice(0, PAGE_SIZE)) {
-      const href = `/article.html?slug=${encodeURIComponent(article.slug)}`;
-      if (!region.content.includes(`href="${href}"`)) {
-        fail(`articles/index.html: injected archive cards are missing link to ${article.slug}; run npm run build`);
-      }
-    }
-  }
-}
-
-const notFoundHtml = pages.get('404.html');
-if (notFoundHtml && !notFoundHtml.includes('/article.html?slug=')) {
-  fail('404.html: missing legacy /articles/<slug>/ redirect logic to /article.html?slug=');
-}
-
 // ---------------------------------------------------------------------------
-// D. JS
+// F. JS modules
 // ---------------------------------------------------------------------------
-let jsNames = new Set();
+let jsFiles = [];
 try {
   const entries = await readdir(resolve(root, 'js'), { withFileTypes: true });
-  jsNames = new Set(entries.filter((entry) => entry.isFile()).map((entry) => entry.name));
+  jsFiles = entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.js'))
+    .map((entry) => entry.name)
+    .sort();
 } catch (error) {
   fail(`js/: could not read directory (${error.code || error.message})`);
 }
-for (const name of ['site.js', 'pet.js', 'utils.js', 'reader.js', 'articles.js', 'catalog.js', 'toolbox.js']) {
+const jsNames = new Set(jsFiles);
+for (const name of REQUIRED_JS_FILES) {
   if (!jsNames.has(name)) fail(`js/${name}: missing required script`);
 }
-if (jsNames.has('home.js')) fail('js/home.js: legacy script must be removed');
 
-const siteJs = await readText('js/site.js');
+const jsSourceCache = new Map();
+async function readJsSource(name) {
+  if (!jsSourceCache.has(name)) {
+    jsSourceCache.set(name, await readText(`js/${name}`));
+  }
+  return jsSourceCache.get(name);
+}
+
+const siteJs = await readJsSource('site.js');
 if (siteJs !== null) {
   if (!siteJs.includes('/js/pet.js')) fail('js/site.js: must load /js/pet.js');
-  const petVersionMatch = siteJs.match(/\/js\/pet\.js\?v=([A-Za-z0-9._-]+)/);
-  if (!petVersionMatch) {
-    fail('js/site.js: must load /js/pet.js with a ?v= version parameter');
-  } else {
-    for (const [file, html] of pages) {
-      const siteVersionMatch = html.match(/<script\b[^>]*\bsrc="\/js\/site\.js\?v=([A-Za-z0-9._-]+)"/i);
-      if (siteVersionMatch && siteVersionMatch[1] !== petVersionMatch[1]) {
-        fail(`${file}: /js/site.js version ${siteVersionMatch[1]} does not match /js/pet.js version ${petVersionMatch[1]} in js/site.js`);
-      }
-    }
+  const derivesVersion = /searchParams\.get\(\s*['"]v['"]\s*\)/.test(siteJs) ||
+    /\.src[^\n]*[?&]v=/.test(siteJs);
+  if (!derivesVersion) {
+    fail('js/site.js: must derive the /js/pet.js version from its own script ?v= parameter (searchParams.get("v"))');
+  }
+  if (/pet\.js\?v=\d/.test(siteJs)) {
+    fail('js/site.js: must not hardcode a numeric ?v= version for /js/pet.js');
   }
   for (const background of BACKGROUND_FILES) {
     if (!siteJs.includes(background)) fail(`js/site.js: background list is missing ${background}`);
   }
-  if (/aigei|qiubiaoqing/i.test(siteJs)) fail('js/site.js: must not reference legacy remote pet/background hosts');
-  if (siteJs.includes('innerHTML')) fail('js/site.js: must not use innerHTML');
+  if (/aigei|qiubiaoqing/i.test(siteJs)) {
+    fail('js/site.js: must not reference legacy remote pet/background hosts');
+  }
 }
 
-const articlesJs = await readText('js/articles.js');
+const articlesJs = await readJsSource('articles.js');
 if (articlesJs !== null) {
+  if (!articlesJs.includes('/article/?slug=')) fail('js/articles.js: must link articles via /article/?slug=');
+  if (!articlesJs.includes('/articles/data/articles.json')) fail('js/articles.js: must load /articles/data/articles.json');
   if (articlesJs.includes('setInterval')) fail('js/articles.js: must not poll with setInterval');
   if (/no-store|no-cache/.test(articlesJs)) fail('js/articles.js: must not bypass caches with no-store/no-cache');
-  if (!articlesJs.includes('/article.html?slug=')) fail('js/articles.js: must link articles via /article.html?slug=');
-  if (/article\.content/.test(articlesJs)) fail('js/articles.js: must not read full article content from the index');
+  if (/\.content\b/.test(articlesJs)) fail('js/articles.js: must not read full article content from the index');
 }
 
-const readerJs = await readText('js/reader.js');
+const homeJs = await readJsSource('home.js');
+if (homeJs !== null) {
+  if (!homeJs.includes('/article/?slug=')) fail('js/home.js: must link articles via /article/?slug=');
+  if (!homeJs.includes('/articles/data/articles.json')) fail('js/home.js: must load /articles/data/articles.json');
+}
+
+const aboutJs = await readJsSource('about.js');
+if (aboutJs !== null) {
+  if (!aboutJs.includes('/about/data/page.js')) fail('js/about.js: must load /about/data/page.js');
+}
+
+const readerJs = await readJsSource('reader.js');
 if (readerJs !== null) {
   if (!readerJs.includes('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')) {
-    fail('js/reader.js: missing slug validation pattern');
+    fail('js/reader.js: missing slug validation pattern /^[a-z0-9]+(?:-[a-z0-9]+)*$/');
   }
   if (!readerJs.includes('/articles/') || !readerJs.includes('article.js') || !/\bimport\s*\(/.test(readerJs)) {
     fail('js/reader.js: must dynamically import /articles/<slug>/article.js');
   }
-  for (const needle of ['data-media-preview', 'data-copy-link', 'data-print', '/article.html?slug=']) {
+  for (const needle of ['/article/?slug=', '/articles/data/articles.json', 'data-media-preview', 'data-copy-link', 'data-print']) {
     if (!readerJs.includes(needle)) fail(`js/reader.js: missing ${needle}`);
   }
+  const siteUrlQuoted = readerJs.includes(`'${SITE_URL}'`) || readerJs.includes(`"${SITE_URL}"`);
+  if (!siteUrlQuoted) fail(`js/reader.js: SITE_URL must be defined as '${SITE_URL}' to match scripts/pages.mjs`);
 }
 
-for (const name of ['catalog.js', 'toolbox.js']) {
-  const source = await readText(`js/${name}`);
-  if (source !== null && source.includes('no-store')) {
-    fail(`js/${name}: must not use no-store`);
+const catalogJs = await readJsSource('catalog.js');
+if (catalogJs !== null) {
+  if (!/dataset\.source|data-source/.test(catalogJs)) {
+    fail('js/catalog.js: must read the catalog source from dataset.source (data-source)');
+  }
+  if (/(?:^|[^A-Za-z0-9_-])\/data\/(?:games|tools)\.json\b/.test(catalogJs)) {
+    fail('js/catalog.js: must not reference legacy /data/games.json or /data/tools.json paths');
+  }
+  if (/no-store|no-cache/.test(catalogJs)) {
+    fail('js/catalog.js: must not bypass caches with no-store/no-cache');
   }
 }
 
-const petJs = await readText('js/pet.js');
+const toolboxJs = await readJsSource('toolbox.js');
+if (toolboxJs !== null) {
+  if (!/\bimport\s*\(/.test(toolboxJs)) {
+    fail('js/toolbox.js: must dynamically import tool modules with import()');
+  }
+  if (!toolboxJs.includes('/tools/') || !toolboxJs.includes('tool.js')) {
+    fail('js/toolbox.js: must import /tools/<slug>/tool.js');
+  }
+  if (!/dataset\.source|data-source/.test(toolboxJs)) {
+    fail('js/toolbox.js: must read the tools source from dataset.source (data-source)');
+  }
+  if (/no-store|no-cache/.test(toolboxJs)) {
+    fail('js/toolbox.js: must not bypass caches with no-store/no-cache');
+  }
+  const forbiddenSlugs = new Set([...KNOWN_TOOL_SLUGS, ...tools.map((tool) => tool.slug)]);
+  for (const slug of forbiddenSlugs) {
+    if (isNonEmptyString(slug) && toolboxJs.includes(slug)) {
+      fail(`js/toolbox.js: must not hardcode the tool slug ${slug}`);
+    }
+  }
+}
+
+const petJs = await readJsSource('pet.js');
 if (petJs !== null) {
   for (const needle of ['/assets/pet/explosion.gif', 'prefers-reduced-motion', 'visibilitychange']) {
     if (!petJs.includes(needle)) fail(`js/pet.js: missing ${needle}`);
   }
 }
 
+// innerHTML ban across every js/*.js (tools/<slug>/tool.js is checked in section B)
+for (const name of jsFiles) {
+  const source = await readJsSource(name);
+  if (source !== null && source.includes('innerHTML')) {
+    fail(`js/${name}: must not use innerHTML`);
+  }
+}
+
 // ---------------------------------------------------------------------------
-// E. Assets & CSS
+// G. Assets, CSS & package.json
 // ---------------------------------------------------------------------------
 let backgroundEntries = [];
 try {
-  backgroundEntries = (await readdir(resolve(root, 'assets/backgrounds'), { withFileTypes: true })).map((entry) => entry.name);
+  backgroundEntries = await readdir(resolve(root, 'assets/backgrounds'));
 } catch (error) {
   fail(`assets/backgrounds/: could not read directory (${error.code || error.message})`);
 }
@@ -571,39 +893,37 @@ for (const name of backgroundEntries) {
 
 // Case-exact background file names: compare raw directory entries with the list referenced by js/site.js.
 // Case-insensitive file systems make stat()/isFile() succeed for differently-cased paths, so require exact string equality.
-let siteBackgroundNames = null;
 if (siteJs !== null) {
   const listMatch = siteJs.match(/const\s+backgrounds\s*=\s*\[([\s\S]*?)\];/);
+  let siteBackgroundNames = null;
   if (listMatch) {
     siteBackgroundNames = [...listMatch[1].matchAll(/['"]([^'"]+)['"]/g)].map((match) => match[1]);
   }
   if (!siteBackgroundNames || !siteBackgroundNames.length) {
     fail('js/site.js: could not extract the backgrounds list for case-exact background matching');
-    siteBackgroundNames = null;
-  }
-}
-if (siteBackgroundNames !== null) {
-  let actualBackgroundNames = null;
-  try {
-    actualBackgroundNames = await readdir(resolve(root, 'assets/backgrounds'));
-  } catch (error) {
-    fail(`assets/backgrounds/: could not read directory for case-exact matching (${error.code || error.message})`);
-  }
-  if (actualBackgroundNames !== null) {
-    for (const name of siteBackgroundNames) {
-      if (!actualBackgroundNames.includes(name)) {
-        const caseMatch = actualBackgroundNames.find((entry) => entry.toLowerCase() === name.toLowerCase());
-        fail(caseMatch
-          ? `assets/backgrounds/${name}: case mismatch with actual directory entry "${caseMatch}" (js/site.js reference and file name must match exactly)`
-          : `assets/backgrounds/${name}: missing background file referenced by js/site.js (case-exact)`);
-      }
+  } else {
+    let actualBackgroundNames = null;
+    try {
+      actualBackgroundNames = await readdir(resolve(root, 'assets/backgrounds'));
+    } catch (error) {
+      fail(`assets/backgrounds/: could not read directory for case-exact matching (${error.code || error.message})`);
     }
-    for (const entry of actualBackgroundNames) {
-      if (!siteBackgroundNames.includes(entry)) {
-        const caseMatch = siteBackgroundNames.find((name) => name.toLowerCase() === entry.toLowerCase());
-        fail(caseMatch
-          ? `assets/backgrounds/${entry}: case mismatch with js/site.js reference "${caseMatch}" (file names must be lowercase kebab-case)`
-          : `assets/backgrounds/${entry}: unexpected file not listed in js/site.js backgrounds`);
+    if (actualBackgroundNames !== null) {
+      for (const name of siteBackgroundNames) {
+        if (!actualBackgroundNames.includes(name)) {
+          const caseMatch = actualBackgroundNames.find((entry) => entry.toLowerCase() === name.toLowerCase());
+          fail(caseMatch
+            ? `assets/backgrounds/${name}: case mismatch with actual directory entry "${caseMatch}" (js/site.js reference and file name must match exactly)`
+            : `assets/backgrounds/${name}: missing background file referenced by js/site.js (case-exact)`);
+        }
+      }
+      for (const entry of actualBackgroundNames) {
+        if (!siteBackgroundNames.includes(entry)) {
+          const caseMatch = siteBackgroundNames.find((name) => name.toLowerCase() === entry.toLowerCase());
+          fail(caseMatch
+            ? `assets/backgrounds/${entry}: case mismatch with js/site.js reference "${caseMatch}" (file names must be lowercase kebab-case)`
+            : `assets/backgrounds/${entry}: unexpected file not listed in js/site.js backgrounds`);
+        }
       }
     }
   }
@@ -615,12 +935,9 @@ for (const relativePath of [
   'assets/pet/pixel-pet.gif',
   'assets/pet/explosion.gif'
 ]) {
-  try {
-    const info = await stat(resolve(root, relativePath));
-    if (!info.isFile() || info.size === 0) fail(`${relativePath}: must be a non-empty file`);
-  } catch {
-    fail(`${relativePath}: missing required asset`);
-  }
+  const info = await statSafe(resolve(root, relativePath));
+  if (!info) fail(`${relativePath}: missing required asset`);
+  else if (!info.isFile() || info.size === 0) fail(`${relativePath}: must be a non-empty file`);
 }
 
 const cssContents = new Map();
@@ -645,39 +962,29 @@ for (const [name, content] of cssContents) {
 }
 if (!cssContents.has('site.css')) {
   fail('css/site.css: missing shared stylesheet');
-} else {
-  if (!/\.search-box\s*\{/.test(cssContents.get('site.css'))) {
-    fail('css/site.css: .search-box rules must be defined here');
-  }
-  const articlesCss = cssContents.get('articles.css');
-  if (articlesCss && /\.search-box\s*\{/.test(articlesCss)) {
-    fail('css/articles.css: must not redefine .search-box');
-  }
+} else if (!/\.search-box\s*\{/.test(cssContents.get('site.css'))) {
+  fail('css/site.css: .search-box rules must be defined here');
+}
+const articlesCss = cssContents.get('articles.css');
+if (articlesCss && /\.search-box\s*\{/.test(articlesCss)) {
+  fail('css/articles.css: must not redefine .search-box');
 }
 
-for (const relativePath of ['data/games.json', 'data/tools.json']) {
-  try {
-    const data = JSON.parse(await readFile(resolve(root, relativePath), 'utf8'));
-    if (!Array.isArray(data) || data.length === 0) {
-      fail(`${relativePath}: must be a non-empty JSON array`);
+const pkgResult = await loadJsonFile('package.json');
+if (pkgResult.ok) {
+  const pkg = pkgResult.value;
+  if (!isPlainObject(pkg) || !isPlainObject(pkg.scripts)) {
+    fail('package.json: must contain a scripts object');
+  } else {
+    if (typeof pkg.scripts.build !== 'string' || !pkg.scripts.build.trim() || !pkg.scripts.build.includes('scripts/build-site.mjs')) {
+      fail('package.json: scripts.build must invoke scripts/build-site.mjs');
     }
-  } catch (error) {
-    fail(`${relativePath}: invalid JSON (${error.message})`);
-  }
-}
-
-// ---------------------------------------------------------------------------
-// F. package.json
-// ---------------------------------------------------------------------------
-try {
-  const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-  for (const name of ['build', 'validate', 'dev']) {
-    if (!pkg || typeof pkg !== 'object' || !pkg.scripts || typeof pkg.scripts[name] !== 'string' || !pkg.scripts[name].trim()) {
-      fail(`package.json: scripts.${name} must be defined`);
+    for (const name of ['validate', 'dev']) {
+      if (!isNonEmptyString(pkg.scripts[name])) {
+        fail(`package.json: scripts.${name} must be a non-empty string`);
+      }
     }
   }
-} catch (error) {
-  fail(`package.json: invalid JSON (${error.message})`);
 }
 
 // ---------------------------------------------------------------------------
@@ -689,7 +996,7 @@ if (errors.length) {
   process.exitCode = 1;
 } else {
   console.log(
-    `validate-site: OK - ${articles.length} article(s), ${pages.size}/${PAGE_FILES.length} HTML pages, ` +
-    `${jsNames.size} JS files, ${cssContents.size} CSS files, ${backgroundEntries.length} backgrounds, package.json scripts present.`
+    `validate-site: OK - ${articles.length} article(s), ${tools.length} tool(s), ${PAGES.length} page(s), ` +
+    `${jsFiles.length} JS files, ${cssContents.size} CSS files, ${backgroundEntries.length} backgrounds, package.json scripts present.`
   );
 }

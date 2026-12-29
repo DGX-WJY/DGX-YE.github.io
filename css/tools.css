@@ -1,4 +1,5 @@
 .tool-workspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; scroll-margin-top: 28px; }
+.tool-workspace > .loading-note, .tool-workspace > .empty-state { grid-column: 1 / -1; }
 .tool-panel { min-width: 0; padding: 20px; border: 1px solid var(--line); background: var(--panel); overflow-wrap: anywhere; scroll-margin-top: 28px; }
 .tool-panel > .eyebrow { margin-bottom: 8px; }
 .tool-panel h2 { margin: 0; font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }

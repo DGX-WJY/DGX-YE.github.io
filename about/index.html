@@ -3,50 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>
-  (function () {
-    var root = document.documentElement;
-    root.className += ' js';
-    try {
-      var bg = sessionStorage.getItem('yehack:bg');
-      if (bg && /^[a-z0-9-]+\.webp$/.test(bg)) {
-        root.style.setProperty('--ambient-image', 'url("/assets/backgrounds/' + bg + '")');
-        root.setAttribute('data-bg', bg);
-      }
-    } catch (e) {}
-  })();
-</script>
-  <meta name="theme-color" content="#10120f">
-  <meta name="description" content="关于 Yehack：全栈开发者、游戏爱好者与个人博客作者。">
-  <link rel="icon" type="assets/brand/Yehack.svg" href="/assets/brand/Yehack.svg">
-  <link rel="canonical" href="https://www.yehack.com/about/">
-  <link rel="alternate" type="application/rss+xml" title="Yehack 文章 RSS" href="/feed.xml">
-  <link rel="stylesheet" href="/css/site.css?v=20261228-1">
-  <link rel="stylesheet" href="/css/about.css?v=20261228-1">
-  <title>关于</title>
-  <script src="/js/site.js?v=20261228-1" defer></script>
+  <!-- SITE_HEAD_START -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.className += ' js';
+        try {
+          var bg = sessionStorage.getItem('yehack:bg');
+          if (bg && /^[a-z0-9-]+\.webp$/.test(bg)) {
+            root.style.setProperty('--ambient-image', 'url("/assets/backgrounds/' + bg + '")');
+            root.setAttribute('data-bg', bg);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="theme-color" content="#10120f">
+    <meta name="description" content="关于 Yehack：全栈开发者、游戏爱好者与个人博客作者。">
+    <link rel="icon" type="image/svg+xml" href="/assets/brand/Yehack.svg">
+    <link rel="canonical" href="https://www.yehack.com/about/">
+    <link rel="alternate" type="application/rss+xml" title="Yehack 文章 RSS" href="/feed.xml">
+    <title>关于</title>
+    <link rel="stylesheet" href="/css/site.css?v=20261229-1">
+    <link rel="stylesheet" href="/css/about.css?v=20261229-1">
+    <script src="/js/site.js?v=20261229-1" defer></script>
+    <script type="module" src="/js/about.js?v=20261229-1"></script>
+  <!-- SITE_HEAD_END -->
 </head>
 <body data-page="about">
-  <div class="ambient-background" aria-hidden="true"></div>
-  <button class="pixel-pet" type="button" data-pixel-pet aria-label="像素小宠物；点击让它弹飞"><img src="/assets/pet/pixel-pet.gif" alt="" width="80" height="32" decoding="async" referrerpolicy="no-referrer"></button>
-  <header class="site-header">
-    <a class="brand" href="/" aria-label="Yehack 首页"><img src="/assets/brand/Yehack.svg" alt=""><span>YEHACK<small>PLAY · MAKE · WRITE</small></span></a>
-    <nav class="primary-nav" id="primary-nav" aria-label="主导航">
-      <a href="/" data-nav="home">首页</a><a href="/articles/" data-nav="articles">文章</a><a href="/games/" data-nav="games">游戏</a><a href="/tools/" data-nav="tools">工具</a><a href="/about/" data-nav="about">关于</a>
-    </nav>
-    <div class="header-actions">
-      <button class="background-toggle" type="button" aria-label="更换背景插画" title="更换背景插画"><span aria-hidden="true">▧</span></button>
-      <button class="style-toggle" type="button" aria-label="切换页面风格" title="切换页面风格"><span aria-hidden="true">Aa</span></button>
-      <button class="theme-toggle" type="button" aria-label="切换浅色主题" title="切换明暗主题"><span aria-hidden="true">◐</span></button>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
-    </div>
-  </header>
-  <span class="style-announcement" aria-live="polite" data-style-announcement></span>
-  <main id="main" class="wrap about-page">
-    <header class="page-intro"><p class="eyebrow">A LITTLE ABOUT ME</p><h1>你好，我是<br><span>Yehack。</span></h1><p>喜欢把想法变成可以运行的东西，也喜欢琢磨游戏为什么好玩。</p></header>
-    <section class="about-grid"><div class="about-copy"><p class="eyebrow">THE SHORT VERSION</p><h2>开发者的日常，<br>不只有代码。</h2><p>我是一个对网络开发、交互设计和游戏机制感兴趣的全栈开发者。这个网站是我的公开工作台：文章记录学习过程，游戏页收藏让我停下来思考的作品，工具箱则放一些解决真实小问题的东西。</p><p>这里会持续更新。内容尽量写清楚，工具尽量保持简单，也欢迎你指出遗漏和错误。</p><a class="button button-dark" href="mailto:dgx_rtp@163.com?subject=Hello%20Yehack">发一封邮件 <span aria-hidden="true">↗</span></a></div><aside class="about-card"><img src="/assets/brand/yehack.png" alt="" width="76" height="76"><p class="eyebrow">CURRENTLY INTO</p><ul><li>Web Engineering</li><li>Indie Games</li><li>Useful Little Tools</li><li>Learning in Public</li></ul><a href="https://github.com/DGX-WJY" rel="noopener noreferrer">GitHub profile ↗</a></aside></section>
-    <section class="contact-strip"><p class="eyebrow">SAY HELLO</p><h2>有想法或建议？</h2><p>无论是文章反馈、游戏推荐还是工具需求，都欢迎联系我。</p><a class="text-link" href="mailto:dgx_rtp@163.com">dgx_rtp@163.com <span aria-hidden="true">↗</span></a></section>
-  </main>
-  <footer class="site-footer wrap"><a class="footer-brand" href="/">YEHACK / JOURNAL</a><span>BUILD SLOWLY · SHARE OPENLY</span><div><a href="/feed.xml">RSS</a><a href="https://github.com/DGX-WJY/DGX-YE.github.io" rel="noopener noreferrer">GitHub ↗</a></div></footer>
+  <!-- SITE_HEADER_START -->
+    <div class="ambient-background" aria-hidden="true"></div>
+    <button class="pixel-pet" type="button" data-pixel-pet aria-label="像素小宠物；点击让它弹飞"><img src="/assets/pet/pixel-pet.gif" alt="" width="80" height="32" decoding="async" referrerpolicy="no-referrer"></button>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Yehack 首页"><img src="/assets/brand/Yehack.svg" alt=""><span>YEHACK<small>PLAY · MAKE · WRITE</small></span></a>
+      <nav class="primary-nav" id="primary-nav" aria-label="主导航">
+        <a href="/" data-nav="home">首页</a><a href="/articles/" data-nav="articles">文章</a><a href="/games/" data-nav="games">游戏</a><a href="/tools/" data-nav="tools">工具</a><a href="/about/" data-nav="about">关于</a>
+      </nav>
+      <div class="header-actions">
+        <button class="background-toggle" type="button" aria-label="更换背景插画" title="更换背景插画"><span aria-hidden="true">▧</span></button>
+        <button class="style-toggle" type="button" aria-label="切换页面风格" title="切换页面风格"><span aria-hidden="true">Aa</span></button>
+        <button class="theme-toggle" type="button" aria-label="切换浅色主题" title="切换明暗主题"><span aria-hidden="true">◐</span></button>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+      </div>
+    </header>
+    <span class="style-announcement" aria-live="polite" data-style-announcement></span>
+  <!-- SITE_HEADER_END -->
+  <main id="main" class="wrap about-page" data-page-content="/about/data/page.js"><p class="loading-note">正在加载关于页面…</p><noscript><p class="reading-note">启用 JavaScript 后可查看关于页面内容。</p></noscript></main>
+  <!-- SITE_FOOTER_START -->
+    <footer class="site-footer wrap"><a class="footer-brand" href="/">YEHACK / JOURNAL</a><span>BUILD SLOWLY · SHARE OPENLY</span><div><a href="/feed.xml">RSS</a><a href="https://github.com/DGX-WJY/DGX-YE.github.io" rel="noopener noreferrer">GitHub ↗</a></div></footer>
+  <!-- SITE_FOOTER_END -->
 </body>
 </html>

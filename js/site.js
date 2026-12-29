@@ -215,12 +215,23 @@
     });
   }
 
+  function petScriptUrl() {
+    const script = document.querySelector('script[src*="/js/site.js"]');
+    let version = '';
+    try {
+      if (script) version = new URL(script.src, window.location.href).searchParams.get('v') || '';
+    } catch (error) {
+      version = '';
+    }
+    return '/js/pet.js' + (version ? `?v=${encodeURIComponent(version)}` : '');
+  }
+
   const pet = document.querySelector('[data-pixel-pet]');
   if (pet) {
     const injectPet = () => {
       if (!document.body || document.querySelector('script[data-pet-script]')) return;
       const script = document.createElement('script');
-      script.src = '/js/pet.js?v=20261228-1';
+      script.src = petScriptUrl();
       script.async = true;
       script.dataset.petScript = 'true';
       document.body.append(script);

@@ -269,7 +269,7 @@ function buildArticle(slug, article, index) {
 
 function buildNeighborLink(item, direction) {
   const link = el('a', `neighbor-link neighbor-${direction}`);
-  link.href = `/article.html?slug=${encodeURIComponent(item.slug)}`;
+  link.href = `/article/?slug=${encodeURIComponent(item.slug)}`;
   link.append(
     el('span', '', direction === 'previous' ? '上一篇' : '下一篇'),
     el('strong', '', item.title)
@@ -324,7 +324,7 @@ function updateSeo(slug, article, coverSrc) {
   }
   description.setAttribute('content', article.summary);
 
-  const canonicalUrl = `${SITE_URL}/article.html?slug=${encodeURIComponent(slug)}`;
+  const canonicalUrl = `${SITE_URL}/article/?slug=${encodeURIComponent(slug)}`;
   let canonical = document.querySelector('link[rel="canonical"]');
   if (!canonical) {
     canonical = el('link');
@@ -531,7 +531,7 @@ function handleRootClick(event) {
 
 async function loadIndex() {
   try {
-    const response = await fetch('/data/articles-index.json');
+    const response = await fetch('/articles/data/articles.json');
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     if (!data || !Array.isArray(data.articles)) return null;

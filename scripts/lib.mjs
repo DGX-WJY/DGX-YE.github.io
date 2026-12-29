@@ -1,8 +1,9 @@
 import { readdir, stat } from 'node:fs/promises';
 import { basename, extname, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { SITE_URL } from './pages.mjs';
 
-export const SITE_URL = 'https://www.yehack.com';
+export { SITE_URL };
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const IMAGE_EXTENSIONS = new Set(['.avif', '.gif', '.jpg', '.jpeg', '.png', '.webp']);
 export const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.ogg']);
@@ -22,6 +23,10 @@ export const BACKGROUND_FILES = [
 ];
 export const HOME_ARTICLE_COUNT = 4;
 export const PAGE_SIZE = 5;
+
+export function articleUrl(slug) {
+  return `${SITE_URL}/article/?slug=${encodeURIComponent(slug)}`;
+}
 
 const dateFormatterCN = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UTC' });
 
@@ -335,7 +340,7 @@ export async function loadArticles(root) {
   }
 
   for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
+    if (!entry.isDirectory() || entry.name === 'data') continue;
     const slug = entry.name;
     if (!SLUG_RE.test(slug)) {
       errors.push(`articles/${slug}: directory name must be a lowercase kebab-case slug (${SLUG_RE})`);
@@ -375,6 +380,136 @@ export async function loadArticles(root) {
     return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
   });
   return { articles, errors };
+}
+
+export async function loadTools(root) {
+  const errors = [];
+  const tools = [];
+  const toolsRoot = resolve(root, 'tools');
+  let entries;
+  try {
+    entries = await readdir(toolsRoot, { withFileTypes: true });
+  } catch (error) {
+    errors.push(`tools/: could not read directory (${error.code || error.message})`);
+    return { tools, errors };
+  }
+
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name === 'data') continue;
+    const slug = entry.name;
+    const label = `tools/${slug}/tool.js`;
+    if (!SLUG_RE.test(slug)) {
+      errors.push(`${label}: directory name must be a lowercase kebab-case slug (${SLUG_RE})`);
+      continue;
+    }
+    const dir = resolve(toolsRoot, slug);
+    const toolFile = resolve(dir, 'tool.js');
+    let info;
+    try {
+      info = await stat(toolFile);
+      if (!info.isFile()) throw new Error('not a file');
+    } catch {
+      errors.push(`${label}: missing tool.js`);
+      continue;
+    }
+
+    let module;
+    try {
+      module = await import(`${pathToFileURL(toolFile).href}?t=${info.mtimeMs}`);
+    } catch (error) {
+      errors.push(`${label}: failed to load tool.js (${error.message})`);
+      continue;
+    }
+    const raw = module?.default;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      errors.push(`${label}: tool.js must default-export a tool object`);
+      continue;
+    }
+
+    const before = errors.length;
+    const fail = (message) => errors.push(`${label}: ${message}`);
+    if (typeof raw.title !== 'string' || !raw.title.trim()) fail('title must be a non-empty string');
+    if (typeof raw.category !== 'string' || !raw.category.trim()) fail('category must be a non-empty string');
+    if (typeof raw.description !== 'string' || !raw.description.trim()) fail('description must be a non-empty string');
+    if (!Array.isArray(raw.tags) || !raw.tags.length || !raw.tags.every((tag) => typeof tag === 'string' && tag.trim())) {
+      fail('tags must be a non-empty array of non-empty strings');
+    }
+    if (typeof raw.mount !== 'function') fail('mount must be a function');
+    if (raw.order !== undefined && raw.order !== null && (typeof raw.order !== 'number' || !Number.isFinite(raw.order))) {
+      fail('order must be a finite number when provided');
+    }
+    if (errors.length !== before) continue;
+
+    tools.push({
+      slug,
+      title: raw.title,
+      category: raw.category,
+      description: raw.description,
+      tags: raw.tags.slice(),
+      order: raw.order ?? null
+    });
+  }
+
+  tools.sort((a, b) => {
+    const aOrdered = a.order !== null;
+    const bOrdered = b.order !== null;
+    if (aOrdered !== bOrdered) return aOrdered ? -1 : 1;
+    if (aOrdered && a.order !== b.order) return a.order < b.order ? -1 : 1;
+    return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
+  });
+  return { tools, errors };
+}
+
+export function toToolEntry(tool) {
+  return {
+    slug: tool.slug,
+    title: tool.title,
+    category: tool.category,
+    description: tool.description,
+    tags: tool.tags.slice()
+  };
+}
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+export async function loadPageData(root, relPath) {
+  const absPath = resolve(root, relPath);
+  let info;
+  try {
+    info = await stat(absPath);
+  } catch {
+    return { data: null, error: `${relPath}: 文件不存在` };
+  }
+  if (!info.isFile()) {
+    return { data: null, error: `${relPath}: 文件不存在` };
+  }
+
+  let module;
+  try {
+    module = await import(`${pathToFileURL(absPath).href}?t=${info.mtimeMs}`);
+  } catch (error) {
+    return { data: null, error: `${relPath}: failed to load (${error.message})` };
+  }
+  const data = module?.default;
+  if (!isPlainObject(data)) {
+    return { data: null, error: `${relPath}: default export must be an object` };
+  }
+  const intro = data.intro;
+  if (!isPlainObject(intro)) {
+    return { data: null, error: `${relPath}: missing intro object` };
+  }
+  if (typeof intro.eyebrow !== 'string') {
+    return { data: null, error: `${relPath}: intro.eyebrow must be a string` };
+  }
+  if (!Array.isArray(intro.titleLines) || !intro.titleLines.every((line) => typeof line === 'string')) {
+    return { data: null, error: `${relPath}: intro.titleLines must be an array of strings` };
+  }
+  if (typeof intro.intro !== 'string') {
+    return { data: null, error: `${relPath}: intro.intro must be a string` };
+  }
+  return { data, error: null };
 }
 
 export function latestUpdate(articles) {

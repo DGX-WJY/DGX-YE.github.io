@@ -93,5 +93,14 @@
 &lt;p&gt;第一个版本不需要优雅，也不用覆盖所有边界。关键是能够运行、能够修改，并且能清楚说出自己还不理解哪一部分。&lt;/p&gt;
 &lt;p&gt;学完周末之后，留下一份能重新打开的代码和几条真实问题，比一长串待看的链接更有用。&lt;/p&gt;</content:encoded>
     </item>
+    <item>
+      <title>IObit系列软件推荐—持续更新</title>
+      <link>https://www.yehack.com/article/?slug=iobit-series-software-recommendation</link>
+      <guid>https://www.yehack.com/article/?slug=iobit-series-software-recommendation</guid>
+      <pubDate>Sat, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <description>从系统清理、驱动更新到软件卸载与隐私防护，IObit 全家桶免费版已经够用，本文按场景拆解最值得装的几款。</description>
+      <content:encoded>&lt;p&gt;IObit 全家桶覆盖了 Windows 维护的多个环节，从系统清理、驱动更新到软件卸载与隐私防护。&lt;/p&gt;
+&lt;p&gt;每个工具都有其特点和适用场景，选择时可以参考以下推荐。&lt;/p&gt;</content:encoded>
+    </item>
   </channel>
 </rss>

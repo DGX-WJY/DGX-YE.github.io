@@ -147,6 +147,29 @@
         "videos": 0
       },
       "readingTimeMinutes": 1
+    },
+    {
+      "slug": "iobit-series-software-recommendation",
+      "title": "IObit 系列软件合集推荐：一套工具把 Windows 维护全包了",
+      "summary": "从系统清理、驱动更新到软件卸载与隐私防护，IObit 全家桶免费版已经够用，本文按场景拆解最值得装的几款。",
+      "date": "2026-12-29",
+      "updatedAt": "2026-12-29",
+      "category": "软件推荐",
+      "tags": [
+        "IObit",
+        "推荐",
+        "驱动",
+        "系统",
+        "安全"
+      ],
+      "cover": "/articles/iobit-series-software-recommendation/cover.png",
+      "coverThumb": "/articles/iobit-series-software-recommendation/cover-480.png",
+      "coverAlt": "IObit 全家桶",
+      "mediaCounts": {
+        "images": 0,
+        "videos": 0
+      },
+      "readingTimeMinutes": 1
     }
   ]
 }

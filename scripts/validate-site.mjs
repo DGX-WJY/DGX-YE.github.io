@@ -464,9 +464,8 @@ if (gamesJsonResult.ok) {
         fail(`${where} must be an object`);
         return;
       }
-      for (const field of ['title', 'platform', 'description', 'url', 'cover']) {
+      for (const field of ['title', 'platform', 'description', 'url']) {
         if (!isNonEmptyString(game[field])) fail(`${where}: ${field} must be a non-empty string`);
-        if (field === 'cover' && !isImageUrl(game[field])) fail(`${where}: ${field} must be a valid image URL`);
       }
       if (!isNonEmptyStringArray(game.tags)) {
         fail(`${where}: tags must be a non-empty array of non-empty strings`);

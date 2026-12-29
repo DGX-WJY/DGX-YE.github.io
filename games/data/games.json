@@ -1,7 +1,6 @@
 [
   {
     "title": "Hollow Knight",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/367520/3c3489495136b26b34f8a9543c7f5645b99d388c/header.jpg?t=1776125684",
     "platform": "PC · Switch",
     "description": "以精细地图探索和克制叙事构建的类银河战士恶魔城作品，值得慢慢熟悉它的地下王国。",
     "tags": ["探索", "动作", "独立"],
@@ -9,7 +8,6 @@
   },
   {
     "title": "Celeste",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/504230/header.jpg?t=1714089525",
     "platform": "PC · 主机",
     "description": "把高难度平台跳跃、精准操控和关于自我接纳的故事结合在一起。",
     "tags": ["平台跳跃", "叙事", "独立"],
@@ -17,7 +15,6 @@
   },
   {
     "title": "Hades",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/1145360/header.jpg?t=1758127023",
     "platform": "PC · 主机",
     "description": "动作战斗、角色关系与重复挑战紧密咬合，每次尝试都会推进一些新的故事。",
     "tags": ["Roguelike", "动作", "叙事"],
@@ -25,7 +22,6 @@
   },
   {
     "title": "Stardew Valley",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/413150/header.jpg?t=1730356000",
     "platform": "PC · 主机 · 移动端",
     "description": "一个可以按自己节奏经营的乡村生活模拟世界，系统丰富却不催促玩家。",
     "tags": ["模拟", "经营", "放松"],
@@ -33,7 +29,6 @@
   },
   {
     "title": "Outer Wilds",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/753640/header.jpg?t=1730356000",
     "platform": "PC · 主机",
     "description": "把好奇心作为唯一进度系统的太空探索冒险，第一次发现的惊喜无法复制。",
     "tags": ["探索", "解谜", "科幻"],
@@ -41,7 +36,6 @@
   },
   {
     "title": "Portal 2",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/620/header.jpg?t=1714089525",
     "platform": "PC · 主机",
     "description": "以空间解谜和幽默对白示范如何让关卡机制本身成为叙事的一部分。",
     "tags": ["解谜", "合作", "设计"],
@@ -49,7 +43,6 @@
   },
   {
     "title": "SCUM",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/513710/header.jpg?t=1714089525",
     "platform": "PC",
     "description": "一个以生存、探索和玩家成长为核心的多人硬核开放世界。",
     "tags": ["硬核生存", "探索", "角色扮演", "合作"],
@@ -57,7 +50,6 @@
   },
   {
     "title": "The Witcher 3: Wild Hunt",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/292030/header.jpg?t=1714089525",
     "platform": "PC · 主机",
     "description": "一个以角色成长和选择为核心的开放世界奇幻冒险，剧情和世界观都极为丰富。",
     "tags": ["角色扮演", "开放世界", "奇幻"],
@@ -65,7 +57,6 @@
   },
   {
     "title": "Slay the Spire",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/646570/header.jpg?t=1714089525",
     "platform": "PC · 主机 · 移动端",
     "description": "把卡牌构筑和Roguelike元素结合在一起的策略游戏，玩法深度和随机性都很高。",
     "tags": ["卡牌", "策略", "Roguelike"],
@@ -73,7 +64,6 @@
   },
   {
     "title": "Factorio",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/427520/header.jpg?t=1714089525",
     "platform": "PC",
     "description": "一个以自动化生产和资源管理为核心的沙盒游戏，玩家需要设计高效的工厂布局。",
     "tags": ["沙盒", "策略", "模拟"],
@@ -81,7 +71,6 @@
   },
   {
     "title": "Disco Elysium",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/632470/header.jpg?t=1714089525",
     "platform": "PC · 主机",
     "description": "一个以对话和角色成长为核心的RPG，玩家的选择会深刻影响故事发展。",
     "tags": ["角色扮演", "叙事", "独立"],
@@ -89,7 +78,6 @@
   },
   {
     "title": "Return of the Obra Dinn",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/653530/header.jpg?t=1714089525",
     "platform": "PC · 主机",
     "description": "一个以推理和观察为核心的解谜游戏，玩家需要通过有限的线索还原事件真相。",
     "tags": ["解谜", "推理", "独立"],
@@ -97,7 +85,6 @@
   },
   {
     "title": "The Legend of Zelda: Breath of the Wild",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/730/header.jpg?t=1714089525",
     "platform": "Switch",
     "description": "一个以探索和自由度为核心的开放世界动作冒险游戏，玩家可以以自己的方式解决问题。",
     "tags": ["开放世界", "动作冒险", "探索"],
@@ -105,7 +92,6 @@
   },
   {
     "title": "Dark Souls III",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/374320/header.jpg?t=1714089525",
     "platform": "PC · 主机",
     "description": "一个以高难度战斗和探索为核心的动作角色扮演游戏，玩家需要通过学习敌人的攻击模式来生存。",
     "tags": ["动作角色扮演", "高难度", "探索"],
@@ -113,7 +99,6 @@
   },
   {
     "title": "Dead Cells",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/588650/header.jpg?t=1714089525",
     "platform": "PC · 主机 · 移动端",
     "description": "一个以快节奏战斗和Roguelike元素为核心的动作平台游戏，玩家需要不断尝试和学习。",
     "tags": ["动作", "Roguelike", "平台"],
@@ -121,7 +106,6 @@
   },
   {
     "title": "Undertale",
-    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/391540/header.jpg?t=1714089525",
     "platform": "PC · 主机",
     "description": "一个以选择和道德为核心的RPG，玩家的行为会影响故事结局。",
     "tags": ["角色扮演", "叙事", "独立"],

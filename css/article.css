@@ -1,4 +1,4 @@
-.reading-progress { position: fixed; z-index: 30; top: 0; left: 0; width: 0; height: 3px; background: var(--accent); }
+z.reading-progress { position: fixed; z-index: 30; top: 0; left: 0; width: 0; height: 3px; background: var(--accent); }
 .reader-wrap { width: min(780px, calc(100% - 40px)); margin: auto; }
 .back-link { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin: 30px 0 24px; padding: 0 2px; color: var(--muted); font-size: 0.9375rem; transition: color .2s; }
 .reading-note { display: grid; min-height: 40vh; margin: 0; padding: 64px 16px; place-items: center; color: var(--muted); font-size: 1rem; line-height: 1.8; text-align: center; overflow-wrap: anywhere; }

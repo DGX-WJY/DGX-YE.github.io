@@ -569,6 +569,46 @@ for (const name of backgroundEntries) {
   }
 }
 
+// Case-exact background file names: compare raw directory entries with the list referenced by js/site.js.
+// Case-insensitive file systems make stat()/isFile() succeed for differently-cased paths, so require exact string equality.
+let siteBackgroundNames = null;
+if (siteJs !== null) {
+  const listMatch = siteJs.match(/const\s+backgrounds\s*=\s*\[([\s\S]*?)\];/);
+  if (listMatch) {
+    siteBackgroundNames = [...listMatch[1].matchAll(/['"]([^'"]+)['"]/g)].map((match) => match[1]);
+  }
+  if (!siteBackgroundNames || !siteBackgroundNames.length) {
+    fail('js/site.js: could not extract the backgrounds list for case-exact background matching');
+    siteBackgroundNames = null;
+  }
+}
+if (siteBackgroundNames !== null) {
+  let actualBackgroundNames = null;
+  try {
+    actualBackgroundNames = await readdir(resolve(root, 'assets/backgrounds'));
+  } catch (error) {
+    fail(`assets/backgrounds/: could not read directory for case-exact matching (${error.code || error.message})`);
+  }
+  if (actualBackgroundNames !== null) {
+    for (const name of siteBackgroundNames) {
+      if (!actualBackgroundNames.includes(name)) {
+        const caseMatch = actualBackgroundNames.find((entry) => entry.toLowerCase() === name.toLowerCase());
+        fail(caseMatch
+          ? `assets/backgrounds/${name}: case mismatch with actual directory entry "${caseMatch}" (js/site.js reference and file name must match exactly)`
+          : `assets/backgrounds/${name}: missing background file referenced by js/site.js (case-exact)`);
+      }
+    }
+    for (const entry of actualBackgroundNames) {
+      if (!siteBackgroundNames.includes(entry)) {
+        const caseMatch = siteBackgroundNames.find((name) => name.toLowerCase() === entry.toLowerCase());
+        fail(caseMatch
+          ? `assets/backgrounds/${entry}: case mismatch with js/site.js reference "${caseMatch}" (file names must be lowercase kebab-case)`
+          : `assets/backgrounds/${entry}: unexpected file not listed in js/site.js backgrounds`);
+      }
+    }
+  }
+}
+
 for (const relativePath of [
   'assets/brand/Yehack.svg',
   'assets/brand/yehack.png',

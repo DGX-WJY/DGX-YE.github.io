@@ -5,7 +5,43 @@
     <link>https://www.yehack.com/articles/</link>
     <description>游戏、工具与构建记录。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 05 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>IObit 系列软件合集推荐：一套工具把 Windows 维护全包了</title>
+      <link>https://www.yehack.com/article/?slug=iobit-series-software-recommendation</link>
+      <guid>https://www.yehack.com/article/?slug=iobit-series-software-recommendation</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <description>从系统清理、驱动更新到软件卸载与隐私防护，IObit 全家桶免费版已经够用，本文按场景拆解最值得装的几款。</description>
+      <content:encoded>&lt;p&gt;电脑用久了变卡、弹窗变多、驱动报错、软件卸不干净——这些问题大多不是硬件坏了，而是系统里堆了太多垃圾、驱动没更新、残留没清掉。IObit 是一家做了 20 多年 Windows 优化工具的公司，旗下软件覆盖清理、驱动、卸载、安全、更新、文件解锁等场景，免费版功能已经相当完整，特别适合不想折腾、又想让老电脑再战几年的用户。&lt;/p&gt;
+&lt;h2&gt;为什么是 IObit 这套组合&lt;/h2&gt;
+&lt;p&gt;市面上单功能工具很多，但零散拼凑容易冲突、界面风格不统一、更新也麻烦。IObit 的优势在于：功能集中、上手门槛低、对新手友好、支持多语言，而且很多工具提供便携版，不写注册表，放 U 盘就能随身带。下面按使用场景挑出最值得装的几款。&lt;/p&gt;
+&lt;figure class=&quot;article-media article-image&quot;&gt;&lt;img src=&quot;https://www.yehack.com/articles/iobit-series-software-recommendation/iobit-family.webp&quot; alt=&quot;IObit 全系列产品界面拼图，包含系统清理、驱动更新、卸载工具等&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; width=&quot;1600&quot; height=&quot;900&quot;&gt;&lt;figcaption&gt;IObit 全家桶覆盖 Windows 维护的多个环节&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;Advanced SystemCare：一键清理与系统加速&lt;/h2&gt;
+&lt;p&gt;这是 IObit 的旗舰产品，定位是“一站式电脑健康方案”。它把垃圾清理、注册表修复、开机启动项管理、隐私痕迹清除、网络加速、实时硬件监控都揉进了一个界面里。新手直接点“AI 模式”或“一键体检”就能完成大部分维护；进阶用户可以用手动模式细调。&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;AI 模式按你的使用习惯和电脑状态做个性化扫描&lt;/li&gt;&lt;li&gt;一键修复磁盘错误、系统漏洞与无效注册表&lt;/li&gt;&lt;li&gt;内置 20 多个小工具：大文件查找、Smart RAM、DNS 保护、FaceID 登录提醒等&lt;/li&gt;&lt;li&gt;免费版够日常用，Pro 版增加自动维护、实时防护和深度清理&lt;/li&gt;&lt;/ul&gt;
+&lt;figure class=&quot;article-media article-image&quot;&gt;&lt;img src=&quot;https://www.yehack.com/articles/iobit-series-software-recommendation/asc-scan.webp&quot; alt=&quot;Advanced SystemCare 扫描界面，显示垃圾文件、隐私痕迹与系统问题分类&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; width=&quot;1600&quot; height=&quot;900&quot;&gt;&lt;figcaption&gt;Advanced SystemCare 的一键扫描界面，问题分类一目了然&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;Driver Booster：驱动更新与游戏优化&lt;/h2&gt;
+&lt;p&gt;驱动太旧会导致蓝屏、没声音、分辨率异常、游戏掉帧。Driver Booster 内置超过 1900 万个驱动数据库，一键扫描就能找出过时、缺失或损坏的驱动并自动更新。它还有游戏模式，能临时关闭后台服务、优化显卡驱动，降低卡顿。&lt;/p&gt;
+&lt;blockquote&gt;过时或缺失的驱动是电脑变慢的常见原因，自己盯着更新很麻烦，交给 Driver Booster 自动检测最省心。&lt;/blockquote&gt;
+&lt;ol&gt;&lt;li&gt;一键扫描并更新显卡、声卡、网卡、芯片组等驱动&lt;/li&gt;&lt;li&gt;内置修复工具：修无声、修网络故障、修分辨率异常&lt;/li&gt;&lt;li&gt;游戏驱动优化，减少掉帧与延迟&lt;/li&gt;&lt;li&gt;支持离线更新，适合新装系统或重装后没网的情况&lt;/li&gt;&lt;/ol&gt;
+&lt;figure class=&quot;article-media article-image&quot;&gt;&lt;img src=&quot;https://www.yehack.com/articles/iobit-series-software-recommendation/driver-booster.webp&quot; alt=&quot;Driver Booster 驱动列表界面，显示可更新的驱动数量与状态&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; width=&quot;1600&quot; height=&quot;900&quot;&gt;&lt;figcaption&gt;Driver Booster 扫描后列出可更新的驱动，支持批量操作&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;IObit Uninstaller：彻底卸载与残留清理&lt;/h2&gt;
+&lt;p&gt;Windows 自带卸载经常留一堆残留文件和注册表项，流氓软件还会伪装成系统组件。IObit Uninstaller 能强制卸载顽固程序、清理残留、批量卸载、甚至移除 Windows 内置应用。卸载后还会扫描“扫描残留”，把漏网之鱼清掉。&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;强制卸载：对付“正在使用无法删除”的顽固程序&lt;/li&gt;&lt;li&gt;批量卸载：一次性勾选多个软件&lt;/li&gt;&lt;li&gt;软件健康检测：找出不常用、占用大、异常的程序&lt;/li&gt;&lt;li&gt;支持便携版，放 U 盘给朋友电脑清流氓软件很方便&lt;/li&gt;&lt;/ul&gt;
+&lt;figure class=&quot;article-media article-image&quot;&gt;&lt;img src=&quot;https://www.yehack.com/articles/iobit-series-software-recommendation/uninstaller.webp&quot; alt=&quot;IObit Uninstaller 卸载界面，展示程序列表与残留扫描结果&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; width=&quot;1600&quot; height=&quot;900&quot;&gt;&lt;figcaption&gt;卸载后自动扫描残留文件与注册表项&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;h2&gt;另外三款值得顺手装的&lt;/h2&gt;
+&lt;ol&gt;&lt;li&gt;IObit Software Updater：自动检测 Chrome、VLC、Zoom 等常用软件版本，一键升级，补安全漏洞。&lt;/li&gt;&lt;li&gt;IObit Malware Fighter：恶意软件与病毒防护，OPSWAT 认证，免费版就能拦截常见威胁。&lt;/li&gt;&lt;li&gt;IObit Unlocker：解决“文件正在使用无法删除”的老问题，解除占用后直接删、重命名或移动。&lt;/li&gt;&lt;/ol&gt;
+&lt;h2&gt;怎么搭配最合理&lt;/h2&gt;
+&lt;p&gt;不推荐把全家桶全装一遍，按需求组合更清爽：&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;轻度用户：Advanced SystemCare Free + IObit Uninstaller Free，清理和卸载就够&lt;/li&gt;&lt;li&gt;游戏玩家：再加 Driver Booster Free，保持显卡与游戏组件最新&lt;/li&gt;&lt;li&gt;重装系统/帮人修电脑：带一个便携版合集（Uninstaller + Driver Booster + Unlocker + Software Updater），U 盘即插即用&lt;/li&gt;&lt;li&gt;隐私敏感：补一个 Protected Folder 或 Malware Fighter 做文件夹加密与实时防护&lt;/li&gt;&lt;/ul&gt;
+&lt;h2&gt;一点提醒&lt;/h2&gt;
+&lt;p&gt;IObit 免费版功能已经很能打，但安装时留意默认勾选的附加组件，按需要取消即可。另外，系统清理类工具别一天扫八百遍，建议每周或每月跑一次；驱动更新前最好创建还原点，万一新驱动不兼容还能回滚。老电脑想再战几年，这套工具确实是性价比很高的选择。&lt;/p&gt;
+&lt;pre class=&quot;article-code&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;# 便携版推荐组合（放 U 盘 /tools/iobit/）
+IObitUninstallerPortable.exe
+DriverBoosterPortable.exe
+IObitUnlockerPortable.exe
+SoftwareUpdaterPortable.exe&lt;/code&gt;&lt;/pre&gt;</content:encoded>
+    </item>
     <item>
       <title>这个网站是在 GitHub 上开始的</title>
       <link>https://www.yehack.com/article/?slug=this-website-is-or-be-started-on-github</link>
@@ -92,15 +128,6 @@
 &lt;p&gt;我更喜欢先做一个范围很小、但从输入到输出完整闭环的东西。过程中遇到的问题会自然指出下一段应该学习什么。&lt;/p&gt;
 &lt;p&gt;第一个版本不需要优雅，也不用覆盖所有边界。关键是能够运行、能够修改，并且能清楚说出自己还不理解哪一部分。&lt;/p&gt;
 &lt;p&gt;学完周末之后，留下一份能重新打开的代码和几条真实问题，比一长串待看的链接更有用。&lt;/p&gt;</content:encoded>
-    </item>
-    <item>
-      <title>IObit系列软件推荐—持续更新</title>
-      <link>https://www.yehack.com/article/?slug=iobit-series-software-recommendation</link>
-      <guid>https://www.yehack.com/article/?slug=iobit-series-software-recommendation</guid>
-      <pubDate>Sat, 29 Dec 2026 00:00:00 GMT</pubDate>
-      <description>从系统清理、驱动更新到软件卸载与隐私防护，IObit 全家桶免费版已经够用，本文按场景拆解最值得装的几款。</description>
-      <content:encoded>&lt;p&gt;IObit 全家桶覆盖了 Windows 维护的多个环节，从系统清理、驱动更新到软件卸载与隐私防护。&lt;/p&gt;
-&lt;p&gt;每个工具都有其特点和适用场景，选择时可以参考以下推荐。&lt;/p&gt;</content:encoded>
     </item>
   </channel>
 </rss>

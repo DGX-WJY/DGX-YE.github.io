@@ -1,7 +1,7 @@
 // 唯一页面清单与站点共享常量（纯 ESM，无外部依赖；不得从 lib.mjs 导入以避免循环依赖）。
 
 export const SITE_URL = 'https://www.yehack.com';
-export const ASSET_VERSION = '20261229-1';
+export const ASSET_VERSION = '20261230-1';
 export const HEADER_ICON = '/assets/brand/Yehack.svg';
 
 export const SITE = {

@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -20,14 +20,26 @@ import {
 } from './lib.mjs';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PAGE_DATA_FILES = [
-  'about/data/page.js',
-  'articles/data/page.js',
-  'games/data/page.js',
-  'tools/data/page.js'
-];
 
 const rfcDate = (date) => new Date(`${date}T00:00:00Z`).toUTCString();
+
+// Derive page data modules from PAGES: any page directory that contains data/page.js.
+async function discoverPageDataFiles(root, pages) {
+  const files = new Set();
+  for (const page of pages) {
+    if (!page || typeof page.file !== 'string') continue;
+    const dir = dirname(page.file).split(sep).join('/');
+    if (!dir || dir === '.') continue;
+    const relPath = `${dir}/data/page.js`;
+    try {
+      const info = await stat(resolve(root, relPath));
+      if (info.isFile()) files.add(relPath);
+    } catch {
+      // 该页面没有 data/page.js（如 article/index.html），跳过
+    }
+  }
+  return [...files].sort();
+}
 
 function validatePages(pages, root) {
   const errors = [];
@@ -224,7 +236,7 @@ if (manifestErrors.length) {
     process.exitCode = 1;
   } else {
     const dataErrors = [];
-    for (const relPath of PAGE_DATA_FILES) {
+    for (const relPath of await discoverPageDataFiles(rootDir, PAGES)) {
       const { error } = await loadPageData(rootDir, relPath);
       if (error) dataErrors.push(error);
     }

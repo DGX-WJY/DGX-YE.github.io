@@ -82,6 +82,27 @@ function init() {
     grid.replaceChildren();
     visible.forEach((entry, index) => {
       const card = el('article', 'catalog-card');
+      const body = el('div', 'catalog-card-body');
+      if (typeof entry.cover === 'string' && entry.cover.trim()) {
+        card.classList.add('has-cover');
+        const media = el('div', 'catalog-card-media');
+        const cover = el('img', 'catalog-card-cover');
+        cover.src = entry.cover.trim();
+        cover.alt = `${typeof entry.title === 'string' ? entry.title : ''} 封面`;
+        cover.width = 460;
+        cover.height = 215;
+        cover.loading = 'lazy';
+        cover.decoding = 'async';
+        cover.referrerPolicy = 'no-referrer';
+        cover.draggable = false;
+        cover.addEventListener('error', () => {
+          media.classList.add('is-failed');
+          media.dataset.fallback = (typeof entry.title === 'string' ? entry.title.trim().charAt(0) : '').toUpperCase() || '?';
+          cover.remove();
+        });
+        media.append(cover);
+        card.append(media);
+      }
       const top = el('div', 'catalog-card-top');
       top.append(
         el('span', 'catalog-card-index', String(index + 1).padStart(2, '0')),
@@ -90,18 +111,19 @@ function init() {
       const tags = el('div', 'tag-list');
       const entryTags = Array.isArray(entry.tags) ? entry.tags : [];
       entryTags.forEach((tag) => tags.append(el('span', 'tag', tag)));
-      card.append(top, el('h2', '', entry.title), el('p', '', entry.description), tags);
+      body.append(top, el('h2', '', entry.title), el('p', '', entry.description), tags);
       if (entry.url) {
         const link = el('a', 'catalog-link', '查看作品 ↗');
         link.href = entry.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        card.append(link);
+        body.append(link);
       } else if (kind === 'tools') {
         const link = el('a', 'catalog-link', '打开工具 ↓');
         link.href = `#tool-${entry.slug}`;
-        card.append(link);
+        body.append(link);
       }
+      card.append(body);
       grid.append(card);
     });
     if (status) status.textContent = `${visible.length} / ${entries.length} ${kind === 'games' ? '款游戏' : '项工具'}`;

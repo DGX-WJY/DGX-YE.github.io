@@ -1,6 +1,25 @@
 {
-  "updatedAt": "2026-11-05",
+  "updatedAt": "2026-12-29",
   "articles": [
+    {
+      "slug": "iobit-series-software-recommendation",
+      "title": "IObit 系列软件合集推荐：一套工具把 Windows 维护全包了",
+      "summary": "从系统清理、驱动更新到软件卸载与隐私防护，IObit 全家桶免费版已经够用，本文按场景拆解最值得装的几款。",
+      "date": "2026-12-29",
+      "category": "开发",
+      "tags": [
+        "Windows",
+        "软件推荐",
+        "系统优化"
+      ],
+      "cover": "/articles/iobit-series-software-recommendation/cover.webp",
+      "coverAlt": "IObit 系列软件合集封面，展示多款工具图标与电脑维护主题",
+      "mediaCounts": {
+        "images": 4,
+        "videos": 0
+      },
+      "readingTimeMinutes": 4
+    },
     {
       "slug": "this-website-is-or-be-started-on-github",
       "title": "这个网站是在 GitHub 上开始的",
@@ -142,29 +161,6 @@
       "cover": "/articles/learning-a-language-in-a-weekend/cover.webp",
       "coverThumb": "/articles/learning-a-language-in-a-weekend/cover-480.webp",
       "coverAlt": "星空下的村庄插画",
-      "mediaCounts": {
-        "images": 0,
-        "videos": 0
-      },
-      "readingTimeMinutes": 1
-    },
-    {
-      "slug": "iobit-series-software-recommendation",
-      "title": "IObit 系列软件合集推荐：一套工具把 Windows 维护全包了",
-      "summary": "从系统清理、驱动更新到软件卸载与隐私防护，IObit 全家桶免费版已经够用，本文按场景拆解最值得装的几款。",
-      "date": "2026-12-29",
-      "updatedAt": "2026-12-29",
-      "category": "软件推荐",
-      "tags": [
-        "IObit",
-        "推荐",
-        "驱动",
-        "系统",
-        "安全"
-      ],
-      "cover": "/articles/iobit-series-software-recommendation/IObit.webp",
-      "coverThumb": "/articles/iobit-series-software-recommendation/IObit-480.webp",
-      "coverAlt": "IObit 全家桶",
       "mediaCounts": {
         "images": 0,
         "videos": 0

@@ -58,7 +58,7 @@ npm run validate  # 全站一致性校验
 │   ├── index.html             # 游戏档案页壳
 │   └── data/
 │       ├── page.js            # 游戏页文案 / note（手写）
-│       └── games.json         # 游戏清单（手写）
+│       └── games.json         # 游戏清单（含封面图 URL，手写）
 ├── tools/
 │   ├── index.html             # 工具箱页壳
 │   ├── data/
@@ -311,7 +311,7 @@ export default {
 
 ## 游戏与页面内容
 
-- `games/data/games.json`：手写游戏清单（非空 JSON 数组），每项包含 `title`、`platform`、`description`、`tags`、`url`；游戏外链在新标签页打开。
+- `games/data/games.json`：手写游戏清单（非空 JSON 数组），每项包含 `title`、`platform`、`description`、`tags`、`url` 及必填 `cover`（HTTPS 图片 URL，通过外部 URL 加载；卡片顶部展示封面，加载失败时显示首字母占位）；游戏外链在新标签页打开。工具卡片没有 `cover` 字段，不展示媒体区。
 - `games/data/page.js`：游戏页文案（`intro`、`searchPlaceholder`、`filterAllLabel`、`loadingText`、`note` 等）。
 - `about/data/page.js`：关于页全部内容（`intro`、`copy`、`aside`、`contact`）。
 - `articles/data/page.js`、`tools/data/page.js`：归档页与工具箱页文案。
@@ -323,10 +323,10 @@ export default {
 
 - **文章模块**：slug 规则、必填字段与日期合法性、媒体相对路径 / 扩展名 / 大小限制、可选 480px 缩略图、8 种正文块结构；`articles/` 下不允许残留 `<slug>/index.html` 等 HTML（`articles/index.html` 除外）。
 - **工具模块**：`tools/<slug>/tool.js` 可被 Node 直接导入，默认导出对象字段（`title` / `category` / `description` / `tags` / `mount` / `order`）合法、slug 规则；顶层不得依赖 DOM 或 `import`。
-- **页面数据**：`about/data/page.js`、`articles/data/page.js`、`games/data/page.js`、`tools/data/page.js` 存在且默认导出对象含合法 `intro`（`eyebrow` 字符串、`titleLines` 字符串数组、`intro` 字符串）；`games/data/games.json` 为合法非空数组。
-- **生成物一致性**：`articles/data/articles.json`、`tools/data/tools.json` 与源码重算结果逐项一致（文章索引不含 `content` 字段）；`feed.xml`、`sitemap.xml` 的文章链接均为 `https://www.yehack.com/article/?slug=<slug>` 形式且不含旧式 `/articles/<slug>/` 链接，条目数与文章数一致。
-- **页面与清单 / 注入区一致**：`scripts/pages.mjs` 清单合法（`id` / `file` / `route` 唯一、必填字段完整、`nav` 指向有效页面）；各 HTML 的三对注入区唯一且与清单渲染结果一致；本地 CSS/JS 带统一 `?v=`、文件存在且各页脚本加载规则正确；根相对链接指向的文件存在。
-- **JS 约束**：必需脚本存在；`js/site.js` 动态加载 `/js/pet.js` 且版本一致并包含背景清单；`js/*.js` 不使用 `innerHTML`、`setInterval`、`no-store` 等被弃用模式；`js/reader.js` 动态 import 文章模块并包含媒体预览、复制链接、打印等钩子。
+- **页面数据**：`about/data/page.js`、`articles/data/page.js`、`games/data/page.js`、`tools/data/page.js` 存在且默认导出对象含合法 `intro`（`eyebrow` 字符串、`titleLines` 为 1–2 行非空字符串数组、`intro` 字符串）；`games/data/games.json` 为合法非空数组，且每项 `cover` 必须为合法 HTTPS URL。
+- **生成物一致性**：`articles/data/articles.json`、`tools/data/tools.json` 与源码重算结果逐项一致（文章索引不含 `content` 字段）；`feed.xml`、`sitemap.xml` 的文章链接均为 `https://www.yehack.com/article/?slug=<slug>` 形式且不含旧式 `/articles/<slug>/` 链接，条目数与文章数一致；`feed.xml` 逐 `<item>` 校验恰好包含一个 `<guid>` 与一个 `<link>`，且全部 guid / link 与文章 URL 集合（含重复次数）精确匹配。
+- **页面与清单 / 注入区一致**：`scripts/pages.mjs` 清单合法（`id` / `file` / `route` 唯一、必填字段完整、`nav` 指向有效页面）；各 HTML 的三对注入区唯一且与清单渲染结果一致；本地 CSS/JS 带统一 `?v=`、文件存在且各页脚本加载规则正确；根相对链接指向的文件存在；并对 `404.html` 的旧链接跳转脚本做行为级测试（各旧路径的 `location.replace` 结果符合预期）。
+- **JS 约束**：必需脚本存在；`js/site.js` 动态加载 `/js/pet.js` 且版本一致并包含背景清单；全部 `js/*.js` 统一校验不使用 `innerHTML`、`setInterval`、`no-store` / `no-cache` 等被弃用模式；`js/reader.js` 动态 import 文章模块并包含媒体预览、复制链接、打印等钩子。
 - **资源与 CSS**：`assets/backgrounds/` 恰为 10 张指定 `.webp`，文件名与 `js/site.js` / 校验清单大小写精确匹配；品牌与宠物资源存在且非空；CSS 媒体查询断点仅允许 `1024` / `760` / `480`，禁止 `100vw`。
 - **`package.json`**：可解析且包含 `build` / `validate` / `dev` 脚本。
 

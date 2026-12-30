@@ -65,6 +65,17 @@ function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
+function isHttpsUrl(value) {
+  if (typeof value !== 'string' || value.length === 0 || /\s/.test(value)) return false;
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  return parsed.protocol === 'https:' && parsed.hostname.length > 0;
+}
+
 function deepEqual(a, b) {
   if (a === b) return true;
   if (Array.isArray(a) || Array.isArray(b)) {
@@ -206,8 +217,11 @@ function validateIntro(intro, label) {
     return;
   }
   if (!isNonEmptyString(intro.eyebrow)) fail(`${label}: intro.eyebrow must be a non-empty string`);
-  if (!isNonEmptyStringArray(intro.titleLines)) {
-    fail(`${label}: intro.titleLines must be a non-empty array of non-empty strings`);
+  const titleLines = intro.titleLines;
+  if (!Array.isArray(titleLines) || titleLines.length < 1 || titleLines.length > 2) {
+    fail(`${label}: intro.titleLines must be an array of 1-2 non-empty strings`);
+  } else if (!titleLines.every(isNonEmptyString)) {
+    fail(`${label}: intro.titleLines must contain only non-empty strings`);
   }
   if (typeof intro.intro !== 'string') fail(`${label}: intro.intro must be a string`);
 }
@@ -464,9 +478,10 @@ if (gamesJsonResult.ok) {
         fail(`${where} must be an object`);
         return;
       }
-      for (const field of ['title', 'platform', 'description', 'url']) {
+      for (const field of ['title', 'platform', 'description', 'url', 'cover']) {
         if (!isNonEmptyString(game[field])) fail(`${where}: ${field} must be a non-empty string`);
       }
+      if (!isHttpsUrl(game.cover)) fail(`${where}: cover must be a valid https image URL`);
       if (!isNonEmptyStringArray(game.tags)) {
         fail(`${where}: tags must be a non-empty array of non-empty strings`);
       }
@@ -517,20 +532,59 @@ if (articlesJsonResult.ok) {
 
 const feedXml = await readText('feed.xml');
 if (feedXml !== null) {
-  const itemCount = (feedXml.match(/<item>/g) || []).length;
-  if (itemCount !== articles.length) {
-    fail(`feed.xml: expected ${articles.length} <item> entries, found ${itemCount}; run npm run build`);
+  const items = feedXml.match(/<item>[\s\S]*?<\/item>/g) || [];
+  if (items.length !== articles.length) {
+    fail(`feed.xml: expected ${articles.length} <item> entries, found ${items.length}; run npm run build`);
   }
-  for (const article of articles) {
-    const url = articleUrl(article.slug);
-    if (!feedXml.includes(`<guid>${url}</guid>`)) fail(`feed.xml: missing <guid>${url}</guid>`);
-    if (!feedXml.includes(`<link>${url}</link>`)) fail(`feed.xml: missing <link>${url}</link>`);
-  }
-  if (feedXml.includes(`${SITE_URL}/article.html`)) {
-    fail('feed.xml: contains legacy https://www.yehack.com/article.html URLs; run npm run build');
-  }
-  if (LEGACY_SITE_ARTICLE_RE.test(feedXml)) {
-    fail('feed.xml: contains legacy https://www.yehack.com/articles/<slug>/ URLs; run npm run build');
+  const expectedUrls = articles.map((article) => articleUrl(article.slug));
+  const guids = [];
+  const links = [];
+  items.forEach((item, index) => {
+    const itemGuids = [...item.matchAll(/<guid>([\s\S]*?)<\/guid>/g)].map((match) => match[1].trim());
+    const itemLinks = [...item.matchAll(/<link>([\s\S]*?)<\/link>/g)].map((match) => match[1].trim());
+    if (itemGuids.length !== 1) {
+      fail(`feed.xml: <item> #${index + 1} must contain exactly one <guid> (found ${itemGuids.length}); run npm run build`);
+    }
+    if (itemLinks.length !== 1) {
+      fail(`feed.xml: <item> #${index + 1} must contain exactly one <link> (found ${itemLinks.length}); run npm run build`);
+    }
+    guids.push(...itemGuids);
+    links.push(...itemLinks);
+  });
+  const countMultiplicity = (values) => {
+    const counts = new Map();
+    for (const value of values) counts.set(value, (counts.get(value) || 0) + 1);
+    return counts;
+  };
+  const compareFeedUrls = (tag, actualValues) => {
+    const expectedCounts = countMultiplicity(expectedUrls);
+    const actualCounts = countMultiplicity(actualValues);
+    const urls = new Set([...expectedCounts.keys(), ...actualCounts.keys()]);
+    for (const url of urls) {
+      const expectedCount = expectedCounts.get(url) || 0;
+      const actualCount = actualCounts.get(url) || 0;
+      if (expectedCount === actualCount) continue;
+      const detail = expectedCount === 0
+        ? 'unexpected URL'
+        : actualCount === 0
+          ? 'missing URL'
+          : actualCount > expectedCount
+            ? 'duplicate URL'
+            : 'missing occurrences';
+      fail(`feed.xml: <${tag}> mismatch for ${url}: expected ${expectedCount}, found ${actualCount} (${detail}); run npm run build`);
+    }
+  };
+  compareFeedUrls('guid', guids);
+  compareFeedUrls('link', links);
+  for (const [tag, urls] of [['link', links], ['guid', guids]]) {
+    for (const url of urls) {
+      if (url.includes('/article.html')) {
+        fail(`feed.xml: <${tag}> contains legacy ${SITE_URL}/article.html URL (${url}); run npm run build`);
+      }
+      if (LEGACY_SITE_ARTICLE_RE.test(url)) {
+        fail(`feed.xml: <${tag}> contains legacy ${SITE_URL}/articles/<slug>/ URL (${url}); run npm run build`);
+      }
+    }
   }
 }
 
@@ -741,6 +795,53 @@ for (const page of PAGES) {
   }
 }
 
+// 404.html: behavioral test of the legacy-link redirect inline script
+{
+  const html404 = pageHtml.get('404.html');
+  if (html404 !== undefined) {
+    const inlineScripts = [...html404.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
+      .map((match) => match[1]);
+    const redirectScript = inlineScripts.find((script) => script.includes('location.replace'));
+    if (!redirectScript) {
+      fail('404.html: could not find the inline redirect script containing location.replace');
+    } else {
+      const redirectCases = [
+        { pathname: '/articles/javascript-event-loop', search: '', expected: ['/article/?slug=javascript-event-loop'] },
+        { pathname: '/articles/javascript-event-loop/', search: '', expected: ['/article/?slug=javascript-event-loop'] },
+        { pathname: '/articles/javascript-event-loop/index.html', search: '', expected: ['/article/?slug=javascript-event-loop'] },
+        { pathname: '/articles/', search: '', expected: [] },
+        { pathname: '/articles/index.html', search: '', expected: [] },
+        { pathname: '/article.html', search: '?slug=javascript-event-loop', expected: ['/article/?slug=javascript-event-loop'] },
+        { pathname: '/article.html', search: '', expected: ['/article/'] },
+        { pathname: '/article.html', search: '?foo=1', expected: ['/article/'] },
+        { pathname: '/about/', search: '', expected: [] },
+        { pathname: '/articles/javascript-event-loop/extra', search: '', expected: [] },
+        { pathname: '/article.html', search: `?slug=${encodeURIComponent('a b')}`, expected: ['/article/?slug=a%20b'] }
+      ];
+      for (const testCase of redirectCases) {
+        const calls = [];
+        const location = {
+          pathname: testCase.pathname,
+          search: testCase.search,
+          replace(url) { calls.push(url); }
+        };
+        try {
+          new Function('location', 'URLSearchParams', redirectScript)(location, URLSearchParams);
+        } catch (error) {
+          fail(`404.html: redirect script threw for pathname "${testCase.pathname}" search "${testCase.search}": ${error.message}`);
+          continue;
+        }
+        if (!deepEqual(calls, testCase.expected)) {
+          fail(
+            `404.html: redirect for pathname "${testCase.pathname}" search "${testCase.search}" ` +
+            `expected ${JSON.stringify(testCase.expected)}, got ${JSON.stringify(calls)}`
+          );
+        }
+      }
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // F. JS modules
 // ---------------------------------------------------------------------------
@@ -863,12 +964,13 @@ if (petJs !== null) {
   }
 }
 
-// innerHTML ban across every js/*.js (tools/<slug>/tool.js is checked in section B)
+// Global bans across every js/*.js (tools/<slug>/tool.js is checked in section B)
 for (const name of jsFiles) {
   const source = await readJsSource(name);
-  if (source !== null && source.includes('innerHTML')) {
-    fail(`js/${name}: must not use innerHTML`);
-  }
+  if (source === null) continue;
+  if (source.includes('innerHTML')) fail(`js/${name}: must not use innerHTML`);
+  if (source.includes('setInterval')) fail(`js/${name}: must not poll with setInterval`);
+  if (/no-store|no-cache/.test(source)) fail(`js/${name}: must not bypass caches with no-store/no-cache`);
 }
 
 // ---------------------------------------------------------------------------

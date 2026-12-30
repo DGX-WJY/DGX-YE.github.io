@@ -503,8 +503,11 @@ export async function loadPageData(root, relPath) {
   if (typeof intro.eyebrow !== 'string') {
     return { data: null, error: `${relPath}: intro.eyebrow must be a string` };
   }
-  if (!Array.isArray(intro.titleLines) || !intro.titleLines.every((line) => typeof line === 'string')) {
-    return { data: null, error: `${relPath}: intro.titleLines must be an array of strings` };
+  if (!Array.isArray(intro.titleLines) || intro.titleLines.length < 1 || intro.titleLines.length > 2) {
+    return { data: null, error: `${relPath}: intro.titleLines must be an array of 1-2 non-empty strings` };
+  }
+  if (!intro.titleLines.every((line) => typeof line === 'string' && line.trim().length > 0)) {
+    return { data: null, error: `${relPath}: intro.titleLines must contain only non-empty strings` };
   }
   if (typeof intro.intro !== 'string') {
     return { data: null, error: `${relPath}: intro.intro must be a string` };
